@@ -39,16 +39,20 @@ Stone guardian golem — carved temple idol, moss-covered, glowing eyes.
 `super_jump`, `flying_boost`, `treasure_multiplier`
 
 ## Obstacles (Phase 5)
-| Id | Cleared by |
-|---|---|
-| `fallen_tree`     | jump |
-| `stone_block`     | jump or lane change |
-| `spike_trap`      | jump |
-| `rolling_boulder` | lane change |
-| `pillar`          | lane change |
-| `pit`             | jump |
-| `swing_log`       | slide |
-| `fire_trap`       | slide |
+| Id | Cleared by | Notes |
+|---|---|---|
+| `fallen_tree`     | jump | |
+| `stone_block`     | jump or lane change | |
+| `spike_trap`      | jump | |
+| `rolling_boulder` | lane change | |
+| `pillar`          | lane change | |
+| `pit`             | jump | Built as a track segment with a gap, not a prop - see below. |
+| `swing_log`       | slide | |
+| `fire_trap`       | slide | |
+
+`pit` and `broken_bridge` need a hole in the ground, so they are track segment
+variants rather than obstacle props. Falling into one is already handled by the
+runner's fall-out check.
 
 ## UI screens (Phase 10+)
 Main menu, character select, upgrades, in-run HUD, game over, daily reward,

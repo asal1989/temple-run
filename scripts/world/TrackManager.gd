@@ -123,6 +123,7 @@ func _spawn_next() -> bool:
 	if segment == null:
 		return false
 
+	segment.track_distance = _built_distance
 	segment.activate(_cursor)
 	if segment.is_turn() and not segment.turn_entered.is_connected(_on_turn_entered):
 		# Guarded: a corner coming back out of the pool is already wired up, and

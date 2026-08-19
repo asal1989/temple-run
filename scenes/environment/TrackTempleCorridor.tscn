@@ -39,6 +39,7 @@ rings = 1
 [node name="TrackTempleCorridor" type="Node3D"]
 script = ExtResource("1_segment")
 segment_id = &"temple_corridor"
+obstacle_row_offsets = Array[float]([-7, -17])
 exit_offset = Vector3(0, 0, -24)
 travel_length = 24.0
 

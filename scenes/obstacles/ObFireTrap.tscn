@@ -1,0 +1,40 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/Obstacle.gd" id="1_obs"]
+
+[sub_resource type="StandardMaterial3D" id="M_iron"]
+albedo_color = Color(0.24, 0.22, 0.2, 1)
+roughness = 0.6
+
+[sub_resource type="StandardMaterial3D" id="M_flame"]
+albedo_color = Color(0.95, 0.45, 0.12, 1)
+roughness = 0.35
+
+[sub_resource type="BoxMesh" id="Mesh_bar"]
+material = SubResource("M_iron")
+size = Vector3(8.4, 0.25, 0.35)
+
+[sub_resource type="BoxMesh" id="Mesh_flame"]
+material = SubResource("M_flame")
+size = Vector3(8.0, 1.0, 0.5)
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(8.4, 1.5, 0.8)
+
+[node name="ObFireTrap" type="Area3D"]
+script = ExtResource("1_obs")
+obstacle_id = &"fire_trap"
+clear_method = 1
+lane_span = 3
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+shape = SubResource("Shape")
+
+[node name="Bar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.6, 0)
+mesh = SubResource("Mesh_bar")
+
+[node name="Flame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+mesh = SubResource("Mesh_flame")

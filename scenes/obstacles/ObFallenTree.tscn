@@ -1,0 +1,32 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/Obstacle.gd" id="1_obs"]
+
+[sub_resource type="StandardMaterial3D" id="M_bark"]
+albedo_color = Color(0.32, 0.22, 0.14, 1)
+roughness = 1.0
+
+[sub_resource type="CylinderMesh" id="Mesh_log"]
+material = SubResource("M_bark")
+top_radius = 0.45
+bottom_radius = 0.45
+height = 8.4
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(8.4, 0.95, 0.95)
+
+[node name="ObFallenTree" type="Area3D"]
+script = ExtResource("1_obs")
+obstacle_id = &"fallen_tree"
+clear_method = 0
+lane_span = 3
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+shape = SubResource("Shape")
+
+[node name="Log" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.46, 0)
+mesh = SubResource("Mesh_log")

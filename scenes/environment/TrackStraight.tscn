@@ -54,6 +54,7 @@ rings = 5
 [node name="TrackSegment" type="Node3D"]
 script = ExtResource("1_segment")
 segment_id = &"jungle_straight"
+obstacle_row_offsets = Array[float]([-7, -17])
 exit_offset = Vector3(0, 0, -24)
 travel_length = 24.0
 

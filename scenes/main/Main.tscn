@@ -1,6 +1,15 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackManager.gd" id="1_track"]
+[ext_resource type="Script" path="res://scripts/systems/GameManager.gd" id="11_game"]
+[ext_resource type="Script" path="res://scripts/world/ObstacleManager.gd" id="12_obs"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ObFallenTree.tscn" id="20_obfallentree"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ObSpikeTrap.tscn" id="21_obspiketrap"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ObStoneBlock.tscn" id="22_obstoneblock"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ObSwingLog.tscn" id="23_obswinglog"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ObFireTrap.tscn" id="24_obfiretrap"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ObPillar.tscn" id="25_obpillar"]
+[ext_resource type="PackedScene" path="res://scenes/obstacles/ObBoulder.tscn" id="26_obboulder"]
 [ext_resource type="Script" path="res://scripts/world/TrackVariant.gd" id="2_variant"]
 [ext_resource type="Resource" path="res://data/levels/jungle/jungle_straight.tres" id="6_straight"]
 [ext_resource type="Resource" path="res://data/levels/jungle/temple_corridor.tres" id="9_temple"]
@@ -35,6 +44,10 @@ fog_sky_affect = 0.25
 fog_aerial_perspective = 0.1
 
 [node name="Main" type="Node3D"]
+script = ExtResource("11_game")
+player_path = NodePath("Player")
+track_manager_path = NodePath("TrackManager")
+obstacle_manager_path = NodePath("ObstacleManager")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_jungle")
@@ -52,6 +65,12 @@ player_path = NodePath("../Player")
 variants = Array[ExtResource("2_variant")]([ExtResource("6_straight"), ExtResource("9_temple"), ExtResource("10_bridge"), ExtResource("7_left"), ExtResource("8_right")])
 starter_variant = ExtResource("6_straight")
 segments_ahead = 6
+
+[node name="ObstacleManager" type="Node3D" parent="."]
+script = ExtResource("12_obs")
+track_manager_path = NodePath("../TrackManager")
+player_path = NodePath("../Player")
+obstacle_scenes = Array[PackedScene]([ExtResource("20_obfallentree"), ExtResource("21_obspiketrap"), ExtResource("22_obstoneblock"), ExtResource("23_obswinglog"), ExtResource("24_obfiretrap"), ExtResource("25_obpillar"), ExtResource("26_obboulder")])
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)

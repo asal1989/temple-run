@@ -1,0 +1,68 @@
+extends Node3D
+class_name GameManager
+## Owns the lifecycle of a single run: start, death, restart.
+##
+## Sits on the Main scene root and is the only thing that knows the running
+## order of the other systems. Everything else stays ignorant of its
+## neighbours - the player does not reset the track, the track does not know
+## why a run ended.
+##
+## Phase 9 grows this into the scoring owner and Phase 10 replaces the
+## automatic restart with a proper game over screen. The signals below are the
+## seam those phases plug into.
+
+signal run_started
+signal run_ended(cause: StringName, distance: float)
+
+@export var player_path: NodePath
+@export var track_manager_path: NodePath
+@export var obstacle_manager_path: NodePath
+
+## Seconds the death pose is held before the run restarts. Temporary: Phase 10
+## replaces this with the GAME OVER panel and its REVIVE / RESTART buttons.
+@export var restart_delay: float = 1.6
+
+var _player: PlayerController
+var _track: TrackManager
+var _obstacles: ObstacleManager
+var _restarting: bool = false
+
+
+func _ready() -> void:
+	_player = get_node_or_null(player_path) as PlayerController
+	_track = get_node_or_null(track_manager_path) as TrackManager
+	_obstacles = get_node_or_null(obstacle_manager_path) as ObstacleManager
+	if _player == null or _track == null:
+		push_error("GameManager: player_path and track_manager_path must both be set.")
+		return
+	_player.died.connect(_on_player_died)
+	run_started.emit()
+
+
+func _on_player_died(cause: StringName) -> void:
+	if _restarting:
+		return
+	_restarting = true
+	run_ended.emit(cause, _player.distance_travelled)
+	_schedule_restart()
+
+
+func _schedule_restart() -> void:
+	await get_tree().create_timer(restart_delay).timeout
+	# The scene can be torn down while the timer is pending, e.g. on quit.
+	if not is_inside_tree() or _player == null:
+		return
+	restart()
+
+
+## Order matters. Hazards are cleared first so none survive into the new run;
+## the player is reset next so its odometer reads zero; the track is rebuilt
+## last, because rebuilding spawns segments that the obstacle manager fills in
+## using that odometer.
+func restart() -> void:
+	if _obstacles != null:
+		_obstacles.reset()
+	_player.reset_run()
+	_track.reset()
+	_restarting = false
+	run_started.emit()

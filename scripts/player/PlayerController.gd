@@ -28,8 +28,8 @@ signal slide_ended
 signal turned(direction: int)
 ## Emitted when a turn was available and the runner ran straight off the corner.
 signal turn_missed
-## Reserved for Phase 5 (obstacle collisions). Fall-outs currently emit it too.
-signal died
+## The run has ended: hit a hazard, or fell off the track.
+signal died(cause: StringName)
 
 @export_group("Run")
 ## Metres per second along the corridor. Phase 9 will ramp this with distance.
@@ -58,6 +58,16 @@ signal died
 ## Downward speed applied when sliding while airborne. Slamming down and going
 ## straight into a slide is the standard runner answer to "I jumped too early".
 @export var fast_fall_speed: float = 24.0
+
+## The run ends if the runner makes almost no forward progress for this long.
+## That is what turns a missed corner into a crash instead of leaving the body
+## jammed against a wall running on the spot forever.
+@export var crash_stall_time: float = 0.3
+
+## Hits are ignored for this long after a run starts. Without it a stale
+## overlap from the previous death - the body is still inside the hazard when
+## the run resets - kills the new run on its first frame.
+@export var spawn_grace: float = 0.4
 
 @export_group("Turning")
 ## A turn swipe made this long before reaching the corner still counts, so the
@@ -95,6 +105,8 @@ var _pending_turn: Dictionary = {}
 ## first. Swinging round the instant the swipe lands would cut the corner
 ## diagonally across the pad.
 var _turn_committed: bool = false
+var _grace_left: float = 0.0
+var _stalled_for: float = 0.0
 
 
 func _ready() -> void:
@@ -137,7 +149,9 @@ func _physics_process(delta: float) -> void:
 	# forward_speed * delta would keep the odometer climbing while the runner is
 	# jammed against a wall, and TrackManager would spawn track forever chasing
 	# a horizon the runner never reaches.
-	distance_travelled += maxf((global_position - before).dot(-path_frame.basis.z), 0.0)
+	var advanced: float = (global_position - before).dot(-path_frame.basis.z)
+	distance_travelled += maxf(advanced, 0.0)
+	_check_stalled(advanced, delta)
 	_update_state_from_ground()
 	_face_heading(delta)
 	_check_fall_out()
@@ -150,6 +164,7 @@ func _tick_timers(delta: float) -> void:
 	_coyote_left = maxf(_coyote_left - delta, 0.0)
 	_jump_buffer_left = maxf(_jump_buffer_left - delta, 0.0)
 	_turn_request_left = maxf(_turn_request_left - delta, 0.0)
+	_grace_left = maxf(_grace_left - delta, 0.0)
 	if _turn_request_left <= 0.0:
 		_turn_request = -1
 	if state.is_sliding():
@@ -185,10 +200,49 @@ func _face_heading(delta: float) -> void:
 	rotation.y = lerp_angle(rotation.y, wanted, 1.0 - exp(-turn_speed * delta))
 
 
+## Detects running into a wall. Compares real progress against what the
+## corridor speed should have produced; anything under a fifth of it means the
+## runner is up against something solid.
+func _check_stalled(advanced: float, delta: float) -> void:
+	if state.is_airborne() or _grace_left > 0.0:
+		_stalled_for = 0.0
+		return
+	if advanced < forward_speed * delta * 0.2:
+		_stalled_for += delta
+		if _stalled_for >= crash_stall_time:
+			die(&"crashed")
+	else:
+		_stalled_for = 0.0
+
+
 func _check_fall_out() -> void:
 	if global_position.y < fall_out_height:
-		died.emit()
-		reset_run()
+		die(&"fell")
+
+
+## Ends the run. Movement stops but the body is left where it is so the death
+## pose is visible; GameManager decides what happens next.
+func die(cause: StringName) -> void:
+	if state.is_dead():
+		return
+	state.change_to(PlayerState.State.DEAD)
+	running = false
+	velocity = Vector3.ZERO
+	_pending_turn.clear()
+	_turn_committed = false
+	died.emit(cause)
+
+
+## Called by ObstacleManager when a hazard is struck.
+func hit_obstacle(obstacle: Obstacle) -> void:
+	if _grace_left > 0.0:
+		return
+	die(obstacle.obstacle_id)
+
+
+## True while the runner cannot be hurt. Phase 7 reuses this for the shield.
+func is_invulnerable() -> bool:
+	return _grace_left > 0.0
 
 
 # --- state --------------------------------------------------------------------
@@ -404,6 +458,8 @@ func reset_run() -> void:
 	_turn_request_left = 0.0
 	_pending_turn.clear()
 	_turn_committed = false
+	_grace_left = spawn_grace
+	_stalled_for = 0.0
 	distance_travelled = 0.0
 	velocity = Vector3.ZERO
 	path_frame = Transform3D.IDENTITY

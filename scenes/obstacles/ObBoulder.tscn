@@ -1,0 +1,31 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/Obstacle.gd" id="1_obs"]
+
+[sub_resource type="StandardMaterial3D" id="M_rock"]
+albedo_color = Color(0.38, 0.36, 0.33, 1)
+roughness = 0.9
+
+[sub_resource type="SphereMesh" id="Mesh_rock"]
+material = SubResource("M_rock")
+radius = 1.1
+height = 2.2
+radial_segments = 12
+rings = 6
+
+[sub_resource type="BoxShape3D" id="Shape"]
+size = Vector3(2.0, 2.2, 2.0)
+
+[node name="ObBoulder" type="Area3D"]
+script = ExtResource("1_obs")
+obstacle_id = &"rolling_boulder"
+clear_method = 2
+lane_span = 1
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+shape = SubResource("Shape")
+
+[node name="Rock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+mesh = SubResource("Mesh_rock")

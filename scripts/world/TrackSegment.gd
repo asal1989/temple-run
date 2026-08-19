@@ -30,6 +30,15 @@ signal turn_exited(segment: TrackSegment)
 ## the pad edge where the next piece begins.
 @export var turn_pivot_offset: Vector3 = Vector3.ZERO
 
+## Local Z offsets at which hazards may be placed on this piece. Corners and
+## pieces that should stay clear simply leave it empty.
+@export var obstacle_row_offsets: Array[float] = []
+
+## How far along the track this piece begins. Set by TrackManager when placed,
+## so systems hanging off `segment_spawned` can position things by run distance
+## instead of re-deriving it from world coordinates after a corner.
+var track_distance: float = 0.0
+
 ## Distance the runner covers crossing this piece. Used for the spawn horizon,
 ## and it is the straight-line entry-to-exit distance, so corners count as the
 ## half-and-half they actually are.
