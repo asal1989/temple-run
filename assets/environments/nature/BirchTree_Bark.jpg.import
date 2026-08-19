@@ -3,19 +3,21 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://c5tqlkkvflmg3"
-path="res://.godot/imported/BirchTree_Bark.jpg-51769fd3b70339f82250a1979eb97edb.ctex"
+path.s3tc="res://.godot/imported/BirchTree_Bark.jpg-51769fd3b70339f82250a1979eb97edb.s3tc.ctex"
+path.etc2="res://.godot/imported/BirchTree_Bark.jpg-51769fd3b70339f82250a1979eb97edb.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/environments/nature/BirchTree_Bark.jpg"
-dest_files=["res://.godot/imported/BirchTree_Bark.jpg-51769fd3b70339f82250a1979eb97edb.ctex"]
+dest_files=["res://.godot/imported/BirchTree_Bark.jpg-51769fd3b70339f82250a1979eb97edb.s3tc.ctex", "res://.godot/imported/BirchTree_Bark.jpg-51769fd3b70339f82250a1979eb97edb.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -23,7 +25,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

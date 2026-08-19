@@ -64,6 +64,7 @@ func _ready() -> void:
 	if starter_variant == null or starter_variant.scene == null:
 		push_error("TrackManager: starter_variant must be set to a straight piece.")
 		return
+	_prewarm_pools()
 	# Deferred on purpose. Systems that fill the track - obstacles, coins -
 	# connect to `segment_spawned` in their own _ready(), which runs after this
 	# one. Building here directly would emit the opening segments into the void
@@ -76,6 +77,25 @@ func _physics_process(_delta: float) -> void:
 		return
 	_recycle_passed_segments()
 	_extend_track()
+
+
+## Instantiates one of every piece up front and parks it in the pool.
+##
+## Building a piece is not cheap - each one scatters several MultiMeshes - and
+## doing it the first time a variant happens to come up mid-run is exactly when
+## it hurts. The benchmark showed the cost as a 1%% low well under the median
+## while the average looked fine.
+func _prewarm_pools() -> void:
+	var seen: Dictionary = {}
+	for variant in variants + [starter_variant]:
+		if variant == null or variant.scene == null or seen.has(variant.id):
+			continue
+		seen[variant.id] = true
+		var segment := _take_from_pool(variant)
+		if segment == null:
+			continue
+		segment.deactivate()
+		_pool_for(variant.id).push_back(segment)
 
 
 func _build_initial_track() -> void:

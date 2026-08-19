@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cr0m1xcwrjls"
-path="res://.godot/imported/Rogue_Rogue_Dagger_Texture.png-382a48d78e52f630d3ad868777ff4341.ctex"
+path.s3tc="res://.godot/imported/Rogue_Rogue_Dagger_Texture.png-382a48d78e52f630d3ad868777ff4341.s3tc.ctex"
+path.etc2="res://.godot/imported/Rogue_Rogue_Dagger_Texture.png-382a48d78e52f630d3ad868777ff4341.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "035814abc03c2f9e6c30d150b2b5fa60"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/adventurer/Rogue_Rogue_Dagger_Texture.png"
-dest_files=["res://.godot/imported/Rogue_Rogue_Dagger_Texture.png-382a48d78e52f630d3ad868777ff4341.ctex"]
+dest_files=["res://.godot/imported/Rogue_Rogue_Dagger_Texture.png-382a48d78e52f630d3ad868777ff4341.s3tc.ctex", "res://.godot/imported/Rogue_Rogue_Dagger_Texture.png-382a48d78e52f630d3ad868777ff4341.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0

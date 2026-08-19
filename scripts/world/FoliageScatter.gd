@@ -63,6 +63,9 @@ func _ready() -> void:
 		return
 
 	var transforms: Array[Transform3D] = _build_transforms()
+	if transforms.is_empty():
+		probe.free()
+		return
 	for source in sources:
 		_add_multimesh(source, transforms)
 	probe.free()
@@ -74,7 +77,12 @@ func _build_transforms() -> Array[Transform3D]:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var out: Array[Transform3D] = []
-	for i in count:
+	# One project-wide dial for foliage, so a low-end device can thin the jungle
+	# without regenerating a single scene. Phase 10's settings screen writes it.
+	var density: float = float(ProjectSettings.get_setting(
+		"jungle_runner/graphics/foliage_density", 1.0))
+	var planted: int = int(round(float(count) * clampf(density, 0.0, 1.0)))
+	for i in planted:
 		var s_side: float
 		if side == 0:
 			s_side = -1.0 if i % 2 == 0 else 1.0

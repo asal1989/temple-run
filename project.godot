@@ -74,10 +74,20 @@ pointing/emulate_touch_from_mouse=true
 
 common/physics_ticks_per_second=60
 
+[jungle_runner]
+
+graphics/foliage_density=1.0
+
 [rendering]
 
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 textures/vram_compression/import_etc2_astc=true
-anti_aliasing/quality/msaa_3d=1
+anti_aliasing/quality/msaa_3d=0
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0
+scaling_3d/mode=0
+scaling_3d/scale=0.75
+textures/default_filters/anisotropic_filtering_level=0
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/positional_shadow/atlas_size=1024
+mesh_lod/lod_change/threshold_pixels=4.0

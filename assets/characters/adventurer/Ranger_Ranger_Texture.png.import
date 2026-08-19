@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjaklhcd8wuew"
-path="res://.godot/imported/Ranger_Ranger_Texture.png-328f9f5980ca8a1c5b4409caa70198d4.ctex"
+path.s3tc="res://.godot/imported/Ranger_Ranger_Texture.png-328f9f5980ca8a1c5b4409caa70198d4.s3tc.ctex"
+path.etc2="res://.godot/imported/Ranger_Ranger_Texture.png-328f9f5980ca8a1c5b4409caa70198d4.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "298386162e5d336b6c4c42773ccbb441"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/adventurer/Ranger_Ranger_Texture.png"
-dest_files=["res://.godot/imported/Ranger_Ranger_Texture.png-328f9f5980ca8a1c5b4409caa70198d4.ctex"]
+dest_files=["res://.godot/imported/Ranger_Ranger_Texture.png-328f9f5980ca8a1c5b4409caa70198d4.s3tc.ctex", "res://.godot/imported/Ranger_Ranger_Texture.png-328f9f5980ca8a1c5b4409caa70198d4.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
