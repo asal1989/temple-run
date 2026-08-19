@@ -1,104 +1,282 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=40 format=3]
 
-[ext_resource type="Script" path="res://scripts/world/TrackSegment.gd" id="1_segment"]
+[ext_resource type="Script" path="res://scripts/world/TrackSegment.gd" id="0_seg"]
+[ext_resource type="Script" path="res://scripts/world/FoliageScatter.gd" id="1_scatter"]
+[ext_resource type="Texture2D" path="res://assets/environments/nature/Rocks.png" id="3_rock"]
+[ext_resource type="Texture2D" path="res://assets/environments/nature/Grass.png" id="4_grass"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/Bush_Small.gltf" id="20_bush_small"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/Bush.gltf" id="21_bush"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/Bush_Large.gltf" id="22_bush_large"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/Bush_Small_Flowers.gltf" id="23_bush_small_flowers"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/BirchTree_2.gltf" id="24_birchtree_2"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/BirchTree_4.gltf" id="25_birchtree_4"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/BirchTree_5.gltf" id="26_birchtree_5"]
 
-[sub_resource type="StandardMaterial3D" id="Mat_plank"]
-albedo_color = Color(0.4, 0.28, 0.17, 1)
+[sub_resource type="StandardMaterial3D" id="M_path"]
+albedo_color = Color(0.58, 0.56, 0.46, 1)
+albedo_texture = ExtResource("3_rock")
+uv1_scale = Vector3(3, 8, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="M_wall"]
+albedo_color = Color(0.5, 0.5, 0.42, 1)
+albedo_texture = ExtResource("3_rock")
+uv1_scale = Vector3(1, 6, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="M_verge"]
+albedo_color = Color(0.32, 0.46, 0.24, 1)
+albedo_texture = ExtResource("4_grass")
+uv1_scale = Vector3(2, 12, 1)
 roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="Mat_rope"]
-albedo_color = Color(0.52, 0.44, 0.28, 1)
+[sub_resource type="StandardMaterial3D" id="M_floor"]
+albedo_color = Color(0.2, 0.3, 0.16, 1)
+albedo_texture = ExtResource("4_grass")
+uv1_scale = Vector3(8, 12, 1)
 roughness = 1.0
 
-[sub_resource type="BoxMesh" id="Mesh_deck"]
-material = SubResource("Mat_plank")
-size = Vector3(7.4, 0.6, 24)
+[sub_resource type="StandardMaterial3D" id="M_wood"]
+albedo_color = Color(0.36, 0.24, 0.14, 1)
+roughness = 1.0
 
-[sub_resource type="BoxShape3D" id="Shape_deck"]
-size = Vector3(7.4, 0.6, 24)
+[sub_resource type="StandardMaterial3D" id="M_rope"]
+albedo_color = Color(0.5, 0.42, 0.27, 1)
+roughness = 1.0
 
-[sub_resource type="BoxMesh" id="Mesh_rail"]
-material = SubResource("Mat_rope")
-size = Vector3(0.18, 0.18, 24)
+[sub_resource type="StandardMaterial3D" id="M_moss"]
+albedo_color = Color(0.24, 0.4, 0.2, 1)
+albedo_texture = ExtResource("4_grass")
+uv1_scale = Vector3(2, 6, 1)
+roughness = 1.0
 
-[sub_resource type="BoxMesh" id="Mesh_post"]
-material = SubResource("Mat_plank")
-size = Vector3(0.22, 1.1, 0.22)
+[sub_resource type="StandardMaterial3D" id="M_water"]
+transparency = 1
+albedo_color = Color(0.6, 0.82, 0.9, 0.72)
+roughness = 0.1
+emission_enabled = true
+emission = Color(0.3, 0.45, 0.5, 1)
+emission_energy_multiplier = 0.5
 
-[sub_resource type="BoxMesh" id="Mesh_beam"]
-material = SubResource("Mat_plank")
-size = Vector3(8.2, 0.25, 0.3)
+[sub_resource type="StandardMaterial3D" id="M_soil"]
+albedo_color = Color(0.26, 0.22, 0.15, 1)
+albedo_texture = ExtResource("3_rock")
+uv1_scale = Vector3(4, 4, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="X_deck"]
+material = SubResource("M_wood")
+size = Vector3(7.4, 0.5, 24)
+
+[sub_resource type="BoxShape3D" id="S_deck"]
+size = Vector3(7.4, 0.5, 24)
+
+[sub_resource type="BoxMesh" id="X_rail"]
+material = SubResource("M_rope")
+size = Vector3(0.16, 0.16, 24)
+
+[sub_resource type="BoxMesh" id="X_post"]
+material = SubResource("M_wood")
+size = Vector3(0.22, 1.3, 0.22)
+
+[sub_resource type="BoxMesh" id="X_gorge"]
+material = SubResource("M_soil")
+size = Vector3(10, 12, 24)
+
+[sub_resource type="BoxMesh" id="X_floor"]
+material = SubResource("M_floor")
+size = Vector3(60, 0.4, 24)
 
 [node name="TrackBridge" type="Node3D"]
-script = ExtResource("1_segment")
+script = ExtResource("0_seg")
 segment_id = &"jungle_bridge"
-obstacle_row_offsets = Array[float]([-7, -17])
 exit_offset = Vector3(0, 0, -24)
 travel_length = 24.0
+obstacle_row_offsets = Array[float]([-7, -17])
 
 [node name="Deck" type="StaticBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, -12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -12)
 collision_layer = 1
 collision_mask = 0
 
 [node name="Mesh" type="MeshInstance3D" parent="Deck"]
-mesh = SubResource("Mesh_deck")
+mesh = SubResource("X_deck")
 
 [node name="Collision" type="CollisionShape3D" parent="Deck"]
-shape = SubResource("Shape_deck")
+shape = SubResource("S_deck")
 
-[node name="RailLeft" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.05, -12)
-mesh = SubResource("Mesh_rail")
+[node name="Scenery" type="Node3D" parent="."]
 
-[node name="RailRight" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.05, -12)
-mesh = SubResource("Mesh_rail")
+[node name="GorgeL" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, -6.5, -12)
+mesh = SubResource("X_gorge")
 
-[node name="Beam1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -1.5)
-mesh = SubResource("Mesh_beam")
+[node name="GorgeR" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, -6.5, -12)
+mesh = SubResource("X_gorge")
 
-[node name="Post2" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.55, -1.5)
-mesh = SubResource("Mesh_post")
+[node name="Floor" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -14.5, -12)
+mesh = SubResource("X_floor")
 
-[node name="Post3" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.55, -1.5)
-mesh = SubResource("Mesh_post")
+[node name="Post0_0" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.65, -1.0)
+mesh = SubResource("X_post")
 
-[node name="Beam4" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -7.5)
-mesh = SubResource("Mesh_beam")
+[node name="Post0_1" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.65, -1.0)
+mesh = SubResource("X_post")
 
-[node name="Post5" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.55, -7.5)
-mesh = SubResource("Mesh_post")
+[node name="Post1_0" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.65, -7.0)
+mesh = SubResource("X_post")
 
-[node name="Post6" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.55, -7.5)
-mesh = SubResource("Mesh_post")
+[node name="Post1_1" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.65, -7.0)
+mesh = SubResource("X_post")
 
-[node name="Beam7" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -13.5)
-mesh = SubResource("Mesh_beam")
+[node name="Post2_0" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.65, -13.0)
+mesh = SubResource("X_post")
 
-[node name="Post8" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.55, -13.5)
-mesh = SubResource("Mesh_post")
+[node name="Post2_1" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.65, -13.0)
+mesh = SubResource("X_post")
 
-[node name="Post9" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.55, -13.5)
-mesh = SubResource("Mesh_post")
+[node name="Post3_0" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.65, -19.0)
+mesh = SubResource("X_post")
 
-[node name="Beam10" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -19.5)
-mesh = SubResource("Mesh_beam")
+[node name="Post3_1" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.65, -19.0)
+mesh = SubResource("X_post")
 
-[node name="Post11" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.55, -19.5)
-mesh = SubResource("Mesh_post")
+[node name="Post4_0" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.65, -23.5)
+mesh = SubResource("X_post")
 
-[node name="Post12" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.55, -19.5)
-mesh = SubResource("Mesh_post")
+[node name="Post4_1" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 0.65, -23.5)
+mesh = SubResource("X_post")
+
+[node name="RailL" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 1.15, -12)
+mesh = SubResource("X_rail")
+
+[node name="RailR" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 1.15, -12)
+mesh = SubResource("X_rail")
+
+[node name="Foliage" type="Node3D" parent="."]
+
+[node name="Undergrowth" type="Node3D" parent="Foliage"]
+script = ExtResource("1_scatter")
+source_scene = ExtResource("20_bush_small")
+count = 42
+band_near = 9.0
+band_far = 12.0
+length = 24.0
+z_start = 0.0
+scale_min = 0.9
+scale_max = 1.5
+seed_value = 400
+side = 0
+leaf_tint = Color(0.3, 0.6, 0.27, 1)
+bark_tint = Color(0.3, 0.34, 0.2, 1)
+visible_until = 55
+
+[node name="BushBank" type="Node3D" parent="Foliage"]
+script = ExtResource("1_scatter")
+source_scene = ExtResource("21_bush")
+count = 30
+band_near = 9.2
+band_far = 14.0
+length = 24.0
+z_start = 0.0
+scale_min = 1.0
+scale_max = 1.7
+seed_value = 407
+side = 0
+leaf_tint = Color(0.24, 0.5, 0.22, 1)
+bark_tint = Color(0.3, 0.34, 0.2, 1)
+visible_until = 70
+
+[node name="BushDeep" type="Node3D" parent="Foliage"]
+script = ExtResource("1_scatter")
+source_scene = ExtResource("22_bush_large")
+count = 16
+band_near = 11.0
+band_far = 22.0
+length = 24.0
+z_start = 0.0
+scale_min = 1.2
+scale_max = 1.9
+seed_value = 414
+side = 0
+leaf_tint = Color(0.19, 0.42, 0.19, 1)
+bark_tint = Color(0.28, 0.3, 0.18, 1)
+visible_until = 80
+
+[node name="Ferns" type="Node3D" parent="Foliage"]
+script = ExtResource("1_scatter")
+source_scene = ExtResource("23_bush_small_flowers")
+count = 15
+band_near = 9.0
+band_far = 13.0
+length = 24.0
+z_start = 0.0
+scale_min = 0.9
+scale_max = 1.4
+seed_value = 421
+side = 0
+leaf_tint = Color(0.26, 0.56, 0.28, 1)
+bark_tint = Color(0.3, 0.34, 0.2, 1)
+visible_until = 50
+
+[node name="CanopyNear" type="Node3D" parent="Foliage"]
+script = ExtResource("1_scatter")
+source_scene = ExtResource("24_birchtree_2")
+count = 8
+band_near = 11.5
+band_far = 20.0
+length = 24.0
+z_start = 0.0
+scale_min = 1.0
+scale_max = 1.4
+seed_value = 428
+side = 0
+leaf_tint = Color(0.2, 0.44, 0.19, 1)
+bark_tint = Color(0.32, 0.25, 0.17, 1)
+visible_until = 55
+
+[node name="CanopyMid" type="Node3D" parent="Foliage"]
+script = ExtResource("1_scatter")
+source_scene = ExtResource("25_birchtree_4")
+count = 6
+band_near = 14.0
+band_far = 22.0
+length = 24.0
+z_start = 0.0
+scale_min = 1.1
+scale_max = 1.5
+seed_value = 435
+side = 0
+leaf_tint = Color(0.17, 0.38, 0.17, 1)
+bark_tint = Color(0.3, 0.24, 0.16, 1)
+visible_until = 60
+
+[node name="CanopyFar" type="Node3D" parent="Foliage"]
+script = ExtResource("1_scatter")
+source_scene = ExtResource("26_birchtree_5")
+count = 4
+band_near = 17.0
+band_far = 28.0
+length = 24.0
+z_start = 0.0
+scale_min = 1.2
+scale_max = 1.6
+seed_value = 442
+side = 0
+leaf_tint = Color(0.15, 0.33, 0.15, 1)
+bark_tint = Color(0.28, 0.22, 0.15, 1)
+visible_until = 65

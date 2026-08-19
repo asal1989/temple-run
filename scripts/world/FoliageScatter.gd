@@ -30,6 +30,12 @@ class_name FoliageScatter
 ## reshuffled itself on reuse would visibly pop.
 @export var seed_value: int = 1
 
+## Which side of the track to plant on. Pieces with a sheer drop or a waterfall
+## on one side only want foliage on the other.
+@export_enum("Both:0", "Left:-1", "Right:1") var side: int = 0
+## Shifts the whole band along Z, for pieces that are not 24 m long.
+@export var z_start: float = 0.0
+
 @export_group("Look")
 @export var leaf_tint: Color = Color(0.28, 0.55, 0.25)
 @export var bark_tint: Color = Color(0.33, 0.26, 0.18)
@@ -69,9 +75,13 @@ func _build_transforms() -> Array[Transform3D]:
 	rng.seed = seed_value
 	var out: Array[Transform3D] = []
 	for i in count:
-		var side: float = -1.0 if i % 2 == 0 else 1.0
-		var x: float = side * rng.randf_range(band_near, band_far)
-		var z: float = -rng.randf_range(0.0, length)
+		var s_side: float
+		if side == 0:
+			s_side = -1.0 if i % 2 == 0 else 1.0
+		else:
+			s_side = float(side)
+		var x: float = s_side * rng.randf_range(band_near, band_far)
+		var z: float = z_start - rng.randf_range(0.0, length)
 		var s: float = rng.randf_range(scale_min, scale_max)
 		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(s, s, s))
 		out.append(Transform3D(basis, Vector3(x, -rng.randf_range(0.0, sink), z)))
