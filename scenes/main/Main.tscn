@@ -1,9 +1,18 @@
-[gd_scene load_steps=31 format=3]
+[gd_scene load_steps=40 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackManager.gd" id="1_track"]
 [ext_resource type="Script" path="res://scripts/systems/GameManager.gd" id="11_game"]
 [ext_resource type="Script" path="res://scripts/world/ObstacleManager.gd" id="12_obs"]
 [ext_resource type="Script" path="res://scripts/world/CoinManager.gd" id="13_coin"]
+[ext_resource type="Script" path="res://scripts/systems/PowerUpManager.gd" id="14_pu"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/powerups/PuCoinMagnet.tscn" id="40_pucoinmagnet"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/powerups/PuShield.tscn" id="41_pushield"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/powerups/PuSpeedBoost.tscn" id="42_puspeedboost"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/powerups/PuDoubleScore.tscn" id="43_pudoublescore"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/powerups/PuInvincibility.tscn" id="44_puinvincibility"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/powerups/PuSuperJump.tscn" id="45_pusuperjump"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/powerups/PuFlyingBoost.tscn" id="46_puflyingboost"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/powerups/PuTreasureMultiplier.tscn" id="47_putreasuremultiplier"]
 [ext_resource type="PackedScene" path="res://scenes/collectibles/Coin.tscn" id="30_coin"]
 [ext_resource type="PackedScene" path="res://scenes/collectibles/Gem.tscn" id="31_gem"]
 [ext_resource type="PackedScene" path="res://scenes/collectibles/BlueCrystal.tscn" id="32_bluecrystal"]
@@ -57,6 +66,7 @@ player_path = NodePath("Player")
 track_manager_path = NodePath("TrackManager")
 obstacle_manager_path = NodePath("ObstacleManager")
 coin_manager_path = NodePath("CoinManager")
+power_up_manager_path = NodePath("PowerUpManager")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_jungle")
@@ -86,7 +96,13 @@ script = ExtResource("13_coin")
 track_manager_path = NodePath("../TrackManager")
 player_path = NodePath("../Player")
 obstacle_manager_path = NodePath("../ObstacleManager")
+power_up_scenes = Array[PackedScene]([ExtResource("40_pucoinmagnet"), ExtResource("41_pushield"), ExtResource("42_puspeedboost"), ExtResource("43_pudoublescore"), ExtResource("44_puinvincibility"), ExtResource("45_pusuperjump"), ExtResource("46_puflyingboost"), ExtResource("47_putreasuremultiplier")])
 collectible_scenes = Array[PackedScene]([ExtResource("30_coin"), ExtResource("31_gem"), ExtResource("32_bluecrystal"), ExtResource("33_emerald"), ExtResource("34_treasurechest"), ExtResource("35_goldrelic"), ExtResource("36_ancientartifact")])
+
+[node name="PowerUpManager" type="Node" parent="."]
+script = ExtResource("14_pu")
+player_path = NodePath("../Player")
+coin_manager_path = NodePath("../CoinManager")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)

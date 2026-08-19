@@ -84,6 +84,10 @@ signal died(cause: StringName)
 @onready var _slide_collision: CollisionShape3D = $SlideCollision
 @onready var _ceiling_check: RayCast3D = $CeilingCheck
 
+## Set by GameManager. Consulted before a hit is allowed to end the run, so
+## the player never needs to know which effect saved it.
+var power_ups: PowerUpManager
+
 ## The corridor the runner is currently travelling down. -Z is forward.
 var path_frame: Transform3D = Transform3D.IDENTITY
 ## Total distance run, accumulated along the path so turns do not reset it.
@@ -107,6 +111,9 @@ var _pending_turn: Dictionary = {}
 var _turn_committed: bool = false
 var _grace_left: float = 0.0
 var _stalled_for: float = 0.0
+## Flying boost: the runner is held above the track and cannot be hit.
+var _flying: bool = false
+var _fly_height: float = 0.0
 
 
 func _ready() -> void:
@@ -172,6 +179,10 @@ func _tick_timers(delta: float) -> void:
 
 
 func _resolve_vertical(delta: float) -> float:
+	if _flying:
+		# Ease toward the hover height rather than snapping, so taking off and
+		# landing both read as movement.
+		return clampf((_fly_height - global_position.y) * 4.0, -max_fall_speed, 12.0)
 	if not state.is_airborne() and is_on_floor():
 		# Small downward bias keeps the body glued to the track over the seams
 		# between segments instead of bouncing.
@@ -204,7 +215,7 @@ func _face_heading(delta: float) -> void:
 ## corridor speed should have produced; anything under a fifth of it means the
 ## runner is up against something solid.
 func _check_stalled(advanced: float, delta: float) -> void:
-	if state.is_airborne() or _grace_left > 0.0:
+	if state.is_airborne() or _grace_left > 0.0 or _flying:
 		_stalled_for = 0.0
 		return
 	if advanced < forward_speed * delta * 0.2:
@@ -216,6 +227,8 @@ func _check_stalled(advanced: float, delta: float) -> void:
 
 
 func _check_fall_out() -> void:
+	if _flying:
+		return
 	if global_position.y < fall_out_height:
 		die(&"fell")
 
@@ -233,11 +246,23 @@ func die(cause: StringName) -> void:
 	died.emit(cause)
 
 
-## Called by ObstacleManager when a hazard is struck.
+## Called by ObstacleManager when a hazard is struck. A shield or
+## invincibility can absorb it; PowerUpManager decides, not the player.
 func hit_obstacle(obstacle: Obstacle) -> void:
 	if _grace_left > 0.0:
 		return
+	if power_ups != null and power_ups.absorb_hit():
+		return
 	die(obstacle.obstacle_id)
+
+
+## Lifts the runner to a hover height for the flying boost.
+func set_flying(on: bool, height: float) -> void:
+	_flying = on
+	_fly_height = height
+	if not on:
+		# Let gravity take over again from wherever the flight ended.
+		velocity.y = minf(velocity.y, 0.0)
 
 
 ## True while the runner cannot be hurt. Phase 7 reuses this for the shield.
@@ -250,6 +275,11 @@ func is_invulnerable() -> bool:
 ## Resolves grounded/airborne transitions using post-move contact information.
 ## Must run after move_and_slide(), because that is what refreshes is_on_floor().
 func _update_state_from_ground() -> void:
+	if _flying:
+		# Airborne by design; skip the grounded transitions entirely so the
+		# runner does not read as permanently falling.
+		state.change_to(PlayerState.State.RUN)
+		return
 	if is_on_floor():
 		_coyote_left = coyote_time
 		if state.is_airborne():
@@ -460,6 +490,7 @@ func reset_run() -> void:
 	_turn_committed = false
 	_grace_left = spawn_grace
 	_stalled_for = 0.0
+	_flying = false
 	distance_travelled = 0.0
 	velocity = Vector3.ZERO
 	path_frame = Transform3D.IDENTITY

@@ -18,6 +18,12 @@ signal picked_up(collectible: Collectible, total_value: int)
 @export var obstacle_manager_path: NodePath
 ## Ordered cheapest first; later entries are rarer and worth more.
 @export var collectible_scenes: Array[PackedScene] = []
+## Power-up pickups. One may replace a currency run on a given segment.
+@export var power_up_scenes: Array[PackedScene] = []
+## Chance a segment carries a power-up instead of currency.
+@export_range(0.0, 1.0) var power_up_chance: float = 0.12
+## No power-ups before this distance, so the opening is not a giveaway.
+@export var power_up_min_distance: float = 120.0
 
 @export_group("Layout")
 ## Spacing between pickups within a run of them, in metres.
@@ -76,6 +82,10 @@ func _on_segment_spawned(segment: TrackSegment) -> void:
 		return
 	if segment.obstacle_row_offsets.is_empty():
 		return
+	if (_rng.randf() < power_up_chance and not power_up_scenes.is_empty()
+			and segment.track_distance > power_up_min_distance):
+		_place_power_up(segment)
+		return
 	if _rng.randf() > fill_chance:
 		return
 
@@ -113,6 +123,25 @@ func _on_segment_spawned(segment: TrackSegment) -> void:
 			Vector3(GameConfig.lane_to_x(this_lane), height, z))
 		item.activate(segment.global_transform * local)
 		_active.append(item)
+
+
+## Drops a single power-up mid-segment, in a lane nothing else is using.
+func _place_power_up(segment: TrackSegment) -> void:
+	var scene: PackedScene = power_up_scenes[_rng.randi_range(0, power_up_scenes.size() - 1)]
+	var z: float = -10.0 - _rng.randf() * 4.0
+	var lanes: Array[int] = [0, 1, 2]
+	lanes.shuffle()
+	for lane in lanes:
+		if _is_blocked(segment.track_distance + absf(z), lane, hover_height):
+			continue
+		var item: Collectible = _take_from_pool(scene)
+		if item == null:
+			return
+		var local := Transform3D(Basis.IDENTITY,
+			Vector3(GameConfig.lane_to_x(lane), hover_height + 0.2, z))
+		item.activate(segment.global_transform * local)
+		_active.append(item)
+		return
 
 
 ## True when a hazard already owns this spot. Arc patterns are allowed over

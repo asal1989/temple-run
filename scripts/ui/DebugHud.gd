@@ -19,6 +19,7 @@ var _player: PlayerController
 var _track: TrackManager
 var _game: GameManager
 var _coins: CoinManager
+var _power: PowerUpManager
 var _input: SwipeController
 
 
@@ -27,6 +28,7 @@ func _ready() -> void:
 	_track = get_node_or_null(track_manager_path) as TrackManager
 	_game = get_node_or_null(game_manager_path) as GameManager
 	_coins = get_node_or_null(^"../CoinManager") as CoinManager
+	_power = get_node_or_null(^"../PowerUpManager") as PowerUpManager
 	_buttons.visible = show_touch_buttons
 	# Resolved by group rather than path so the buttons keep working wherever
 	# the SwipeController ends up living.
@@ -42,7 +44,7 @@ func _process(_delta: float) -> void:
 	if _player == null:
 		_readout.text = "no player"
 		return
-	_readout.text = "FPS %d\nstate %s\nlane %d\ndist %.0f m\ncoins %d\nspeed %.1f m/s\nsegments %d  items %d" % [
+	_readout.text = "FPS %d\nstate %s\nlane %d\ndist %.0f m\ncoins %d\nspeed %.1f m/s\nsegments %d  items %d\n%s" % [
 		Engine.get_frames_per_second(),
 		_player.state.state_name(),
 		_player.lane_movement.current_lane,
@@ -51,9 +53,23 @@ func _process(_delta: float) -> void:
 		_player.forward_speed,
 		_track.get_active_segment_count() if _track != null else 0,
 		_coins.get_active_count() if _coins != null else 0,
+		_active_power_ups(),
 	]
 
 
 func _send(direction: int) -> void:
 	if _input != null:
 		_input.emit_direction(direction)
+
+
+## One line per running effect, with its countdown. Phase 10 replaces this with
+## the icon row and duration bars from the reference sheet.
+func _active_power_ups() -> String:
+	if _power == null:
+		return ""
+	var parts: Array[String] = []
+	for id in _power.get_active_ids():
+		var left: float = _power.time_left(id)
+		parts.append("%s %s" % [id, "on" if is_inf(left) else "%.1fs" % left])
+	return "" if parts.is_empty() else "
+".join(parts)

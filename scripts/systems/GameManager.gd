@@ -20,6 +20,7 @@ signal coins_changed(total: int)
 @export var track_manager_path: NodePath
 @export var obstacle_manager_path: NodePath
 @export var coin_manager_path: NodePath
+@export var power_up_manager_path: NodePath
 
 ## Seconds the death pose is held before the run restarts. Temporary: Phase 10
 ## replaces this with the GAME OVER panel and its REVIVE / RESTART buttons.
@@ -29,6 +30,7 @@ var _player: PlayerController
 var _track: TrackManager
 var _obstacles: ObstacleManager
 var _coins: CoinManager
+var _power_ups: PowerUpManager
 var _restarting: bool = false
 
 ## Currency picked up in the current run. Phase 13 adds the persistent wallet.
@@ -40,17 +42,28 @@ func _ready() -> void:
 	_track = get_node_or_null(track_manager_path) as TrackManager
 	_obstacles = get_node_or_null(obstacle_manager_path) as ObstacleManager
 	_coins = get_node_or_null(coin_manager_path) as CoinManager
+	_power_ups = get_node_or_null(power_up_manager_path) as PowerUpManager
 	if _coins != null:
 		_coins.picked_up.connect(_on_picked_up)
 	if _player == null or _track == null:
 		push_error("GameManager: player_path and track_manager_path must both be set.")
 		return
+	# Handed over rather than looked up, so Player.tscn stays a standalone scene
+	# with no knowledge of what else is in Main.
+	_player.power_ups = _power_ups
 	_player.died.connect(_on_player_died)
 	run_started.emit()
 
 
-func _on_picked_up(_item: Collectible, value: int) -> void:
-	coins_this_run += value
+func _on_picked_up(item: Collectible, value: int) -> void:
+	if item.kind == Collectible.Kind.POWERUP:
+		if _power_ups != null:
+			_power_ups.activate(item.power_up_id)
+		return
+	var multiplier: float = 1.0
+	if _power_ups != null:
+		multiplier = _power_ups.get_currency_multiplier()
+	coins_this_run += int(round(float(value) * multiplier))
 	coins_changed.emit(coins_this_run)
 
 
@@ -79,6 +92,8 @@ func restart() -> void:
 		_obstacles.reset()
 	if _coins != null:
 		_coins.reset()
+	if _power_ups != null:
+		_power_ups.reset()
 	coins_this_run = 0
 	coins_changed.emit(coins_this_run)
 	_player.reset_run()
