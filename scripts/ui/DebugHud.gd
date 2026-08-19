@@ -8,6 +8,7 @@ class_name DebugHud
 
 @export var player_path: NodePath
 @export var track_manager_path: NodePath
+@export var game_manager_path: NodePath
 ## Turn the four arrow buttons off once swipes are being tested on a device.
 @export var show_touch_buttons: bool = true
 
@@ -16,12 +17,16 @@ class_name DebugHud
 
 var _player: PlayerController
 var _track: TrackManager
+var _game: GameManager
+var _coins: CoinManager
 var _input: SwipeController
 
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as PlayerController
 	_track = get_node_or_null(track_manager_path) as TrackManager
+	_game = get_node_or_null(game_manager_path) as GameManager
+	_coins = get_node_or_null(^"../CoinManager") as CoinManager
 	_buttons.visible = show_touch_buttons
 	# Resolved by group rather than path so the buttons keep working wherever
 	# the SwipeController ends up living.
@@ -37,14 +42,15 @@ func _process(_delta: float) -> void:
 	if _player == null:
 		_readout.text = "no player"
 		return
-	_readout.text = "FPS %d\nstate %s\nlane %d\ndist %.0f m\nheight %.2f m\nspeed %.1f m/s\nsegments %d" % [
+	_readout.text = "FPS %d\nstate %s\nlane %d\ndist %.0f m\ncoins %d\nspeed %.1f m/s\nsegments %d  items %d" % [
 		Engine.get_frames_per_second(),
 		_player.state.state_name(),
 		_player.lane_movement.current_lane,
 		_player.get_distance_travelled(),
-		_player.global_position.y,
+		_game.coins_this_run if _game != null else 0,
 		_player.forward_speed,
 		_track.get_active_segment_count() if _track != null else 0,
+		_coins.get_active_count() if _coins != null else 0,
 	]
 
 

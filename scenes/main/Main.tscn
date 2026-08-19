@@ -1,8 +1,16 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=31 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackManager.gd" id="1_track"]
 [ext_resource type="Script" path="res://scripts/systems/GameManager.gd" id="11_game"]
 [ext_resource type="Script" path="res://scripts/world/ObstacleManager.gd" id="12_obs"]
+[ext_resource type="Script" path="res://scripts/world/CoinManager.gd" id="13_coin"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/Coin.tscn" id="30_coin"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/Gem.tscn" id="31_gem"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/BlueCrystal.tscn" id="32_bluecrystal"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/Emerald.tscn" id="33_emerald"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/TreasureChest.tscn" id="34_treasurechest"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/GoldRelic.tscn" id="35_goldrelic"]
+[ext_resource type="PackedScene" path="res://scenes/collectibles/AncientArtifact.tscn" id="36_ancientartifact"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/ObFallenTree.tscn" id="20_obfallentree"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/ObSpikeTrap.tscn" id="21_obspiketrap"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/ObStoneBlock.tscn" id="22_obstoneblock"]
@@ -48,6 +56,7 @@ script = ExtResource("11_game")
 player_path = NodePath("Player")
 track_manager_path = NodePath("TrackManager")
 obstacle_manager_path = NodePath("ObstacleManager")
+coin_manager_path = NodePath("CoinManager")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_jungle")
@@ -72,6 +81,13 @@ track_manager_path = NodePath("../TrackManager")
 player_path = NodePath("../Player")
 obstacle_scenes = Array[PackedScene]([ExtResource("20_obfallentree"), ExtResource("21_obspiketrap"), ExtResource("22_obstoneblock"), ExtResource("23_obswinglog"), ExtResource("24_obfiretrap"), ExtResource("25_obpillar"), ExtResource("26_obboulder")])
 
+[node name="CoinManager" type="Node3D" parent="."]
+script = ExtResource("13_coin")
+track_manager_path = NodePath("../TrackManager")
+player_path = NodePath("../Player")
+obstacle_manager_path = NodePath("../ObstacleManager")
+collectible_scenes = Array[PackedScene]([ExtResource("30_coin"), ExtResource("31_gem"), ExtResource("32_bluecrystal"), ExtResource("33_emerald"), ExtResource("34_treasurechest"), ExtResource("35_goldrelic"), ExtResource("36_ancientartifact")])
+
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 
@@ -89,3 +105,4 @@ far = 220.0
 [node name="DebugHud" parent="." instance=ExtResource("5_hud")]
 player_path = NodePath("../Player")
 track_manager_path = NodePath("../TrackManager")
+game_manager_path = NodePath("..")

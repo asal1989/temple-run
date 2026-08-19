@@ -1,0 +1,48 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/Collectible.gd" id="1_col"]
+
+[sub_resource type="StandardMaterial3D" id="M_stone"]
+albedo_color = Color(0.62, 0.58, 0.46, 1)
+roughness = 0.7
+metallic = 0.2
+emission_enabled = true
+emission = Color(0.3, 0.26, 0.12, 1)
+emission_energy_multiplier = 0.45
+
+[sub_resource type="StandardMaterial3D" id="M_rune"]
+albedo_color = Color(0.4, 0.95, 0.85, 1)
+roughness = 0.3
+metallic = 0.1
+emission_enabled = true
+emission = Color(0.15, 0.6, 0.55, 1)
+emission_energy_multiplier = 0.45
+
+[sub_resource type="BoxMesh" id="Mesh_tablet"]
+material = SubResource("M_stone")
+size = Vector3(0.6, 0.78, 0.14)
+
+[sub_resource type="BoxMesh" id="Mesh_glyph"]
+material = SubResource("M_rune")
+size = Vector3(0.3, 0.3, 0.18)
+
+[sub_resource type="SphereShape3D" id="Shape_pick"]
+radius = 0.72
+
+[node name="AncientArtifact" type="Area3D"]
+script = ExtResource("1_col")
+collectible_id = &"ancient_artifact"
+value = 250
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_pick")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Tablet" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("Mesh_tablet")
+
+[node name="Glyph" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0)
+mesh = SubResource("Mesh_glyph")

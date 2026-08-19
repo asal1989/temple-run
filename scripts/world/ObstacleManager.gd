@@ -141,7 +141,14 @@ func _place_row(segment: TrackSegment, offset: float, row_distance: float) -> vo
 		var x: float = 0.0 if int(entry["span"]) >= GameConfig.LANE_COUNT else GameConfig.lane_to_x(lane)
 		var local := Transform3D(Basis.IDENTITY, Vector3(x, 0.0, offset))
 		obstacle.activate(segment.global_transform * local)
-		_active.append({"obstacle": obstacle, "id": entry["id"]})
+		_active.append({
+			"obstacle": obstacle,
+			"id": entry["id"],
+			"distance": row_distance,
+			# -1 means the piece spans the whole track.
+			"lane": -1 if int(entry["span"]) >= GameConfig.LANE_COUNT else lane,
+			"clear": int(entry["clear"]),
+		})
 
 	_last_row_distance = row_distance
 	_last_row_clear = int(entry["clear"])
@@ -223,6 +230,26 @@ func _recycle_passed() -> void:
 			_pool_for(_active[i]["id"]).push_back(obstacle)
 			_active.remove_at(i)
 		i -= 1
+
+
+## Whether a hazard already owns a spot, for systems placing things on the
+## same track. Height matters: currency arcing over a jumpable hazard, or
+## sitting under an overhead one, is a reward for doing the right thing rather
+## than a clash.
+func is_occupied(distance: float, lane: int, height: float, tolerance: float = 2.5) -> bool:
+	for record in _active:
+		if absf(float(record["distance"]) - distance) > tolerance:
+			continue
+		var record_lane: int = int(record["lane"])
+		if record_lane != -1 and record_lane != lane:
+			continue
+		var clear: int = int(record["clear"])
+		if clear == Obstacle.Clear.JUMP and height > 1.3:
+			continue  # Arcs over the top of a low hazard.
+		if clear == Obstacle.Clear.SLIDE and height < 0.95:
+			continue  # Sits under an overhead hazard.
+		return true
+	return false
 
 
 func _on_obstacle_hit(obstacle: Obstacle) -> void:

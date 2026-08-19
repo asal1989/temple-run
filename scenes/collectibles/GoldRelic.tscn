@@ -1,0 +1,44 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/Collectible.gd" id="1_col"]
+
+[sub_resource type="StandardMaterial3D" id="M_relic"]
+albedo_color = Color(0.96, 0.78, 0.3, 1)
+roughness = 0.35
+metallic = 0.9
+emission_enabled = true
+emission = Color(0.65, 0.46, 0.08, 1)
+emission_energy_multiplier = 0.45
+
+[sub_resource type="CylinderMesh" id="Mesh_relic"]
+material = SubResource("M_relic")
+top_radius = 0.12
+bottom_radius = 0.34
+height = 0.62
+radial_segments = 8
+rings = 1
+
+[sub_resource type="BoxMesh" id="Mesh_base"]
+material = SubResource("M_relic")
+size = Vector3(0.5, 0.1, 0.5)
+
+[sub_resource type="SphereShape3D" id="Shape_pick"]
+radius = 0.7
+
+[node name="GoldRelic" type="Area3D"]
+script = ExtResource("1_col")
+collectible_id = &"gold_relic"
+value = 100
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("Shape_pick")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Idol" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+mesh = SubResource("Mesh_relic")
+
+[node name="Base" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.24, 0)
+mesh = SubResource("Mesh_base")

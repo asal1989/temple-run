@@ -49,6 +49,9 @@ var _consecutive: int = 0
 var _last_placed_at: Dictionary = {}
 ## Pieces placed since the last corner, for the turn-spacing rule.
 var _since_turn: int = 99
+## False until the opening segments exist, so nothing extends a track that has
+## not been built yet.
+var _initialised: bool = false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -61,11 +64,15 @@ func _ready() -> void:
 	if starter_variant == null or starter_variant.scene == null:
 		push_error("TrackManager: starter_variant must be set to a straight piece.")
 		return
-	_build_initial_track()
+	# Deferred on purpose. Systems that fill the track - obstacles, coins -
+	# connect to `segment_spawned` in their own _ready(), which runs after this
+	# one. Building here directly would emit the opening segments into the void
+	# and the first run would start suspiciously empty.
+	_build_initial_track.call_deferred()
 
 
 func _physics_process(_delta: float) -> void:
-	if _player == null:
+	if _player == null or not _initialised:
 		return
 	_recycle_passed_segments()
 	_extend_track()
@@ -78,6 +85,7 @@ func _build_initial_track() -> void:
 	for i in segments_ahead + 1:
 		if not _spawn_next():
 			return
+	_initialised = true
 
 
 func _extend_track() -> void:

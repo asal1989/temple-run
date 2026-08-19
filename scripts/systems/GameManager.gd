@@ -12,11 +12,14 @@ class_name GameManager
 ## seam those phases plug into.
 
 signal run_started
-signal run_ended(cause: StringName, distance: float)
+signal run_ended(cause: StringName, distance: float, coins: int)
+## Emitted whenever the run total changes, for the HUD.
+signal coins_changed(total: int)
 
 @export var player_path: NodePath
 @export var track_manager_path: NodePath
 @export var obstacle_manager_path: NodePath
+@export var coin_manager_path: NodePath
 
 ## Seconds the death pose is held before the run restarts. Temporary: Phase 10
 ## replaces this with the GAME OVER panel and its REVIVE / RESTART buttons.
@@ -25,13 +28,20 @@ signal run_ended(cause: StringName, distance: float)
 var _player: PlayerController
 var _track: TrackManager
 var _obstacles: ObstacleManager
+var _coins: CoinManager
 var _restarting: bool = false
+
+## Currency picked up in the current run. Phase 13 adds the persistent wallet.
+var coins_this_run: int = 0
 
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path) as PlayerController
 	_track = get_node_or_null(track_manager_path) as TrackManager
 	_obstacles = get_node_or_null(obstacle_manager_path) as ObstacleManager
+	_coins = get_node_or_null(coin_manager_path) as CoinManager
+	if _coins != null:
+		_coins.picked_up.connect(_on_picked_up)
 	if _player == null or _track == null:
 		push_error("GameManager: player_path and track_manager_path must both be set.")
 		return
@@ -39,11 +49,16 @@ func _ready() -> void:
 	run_started.emit()
 
 
+func _on_picked_up(_item: Collectible, value: int) -> void:
+	coins_this_run += value
+	coins_changed.emit(coins_this_run)
+
+
 func _on_player_died(cause: StringName) -> void:
 	if _restarting:
 		return
 	_restarting = true
-	run_ended.emit(cause, _player.distance_travelled)
+	run_ended.emit(cause, _player.distance_travelled, coins_this_run)
 	_schedule_restart()
 
 
@@ -62,6 +77,10 @@ func _schedule_restart() -> void:
 func restart() -> void:
 	if _obstacles != null:
 		_obstacles.reset()
+	if _coins != null:
+		_coins.reset()
+	coins_this_run = 0
+	coins_changed.emit(coins_this_run)
 	_player.reset_run()
 	_track.reset()
 	_restarting = false
