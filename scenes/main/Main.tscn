@@ -82,6 +82,8 @@ track_manager_path = NodePath("TrackManager")
 obstacle_manager_path = NodePath("ObstacleManager")
 coin_manager_path = NodePath("CoinManager")
 power_up_manager_path = NodePath("PowerUpManager")
+score_manager_path = NodePath("ScoreManager")
+power_up_manager_path = NodePath("PowerUpManager")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Env_jungle")

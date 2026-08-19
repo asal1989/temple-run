@@ -21,6 +21,7 @@ signal coins_changed(total: int)
 @export var obstacle_manager_path: NodePath
 @export var coin_manager_path: NodePath
 @export var power_up_manager_path: NodePath
+@export var score_manager_path: NodePath
 
 ## Seconds the death pose is held before the run restarts. Temporary: Phase 10
 ## replaces this with the GAME OVER panel and its REVIVE / RESTART buttons.
@@ -31,6 +32,7 @@ var _track: TrackManager
 var _obstacles: ObstacleManager
 var _coins: CoinManager
 var _power_ups: PowerUpManager
+var _score: ScoreManager
 var _restarting: bool = false
 
 ## Currency picked up in the current run. Phase 13 adds the persistent wallet.
@@ -43,6 +45,10 @@ func _ready() -> void:
 	_obstacles = get_node_or_null(obstacle_manager_path) as ObstacleManager
 	_coins = get_node_or_null(coin_manager_path) as CoinManager
 	_power_ups = get_node_or_null(power_up_manager_path) as PowerUpManager
+	_score = get_node_or_null(score_manager_path) as ScoreManager
+	if _score != null:
+		_score.load_totals(int(SaveManager.data.get("high_score", 0)),
+			float(SaveManager.data.get("best_distance", 0.0)))
 	if _coins != null:
 		_coins.picked_up.connect(_on_picked_up)
 	if _player == null or _track == null:
@@ -53,6 +59,15 @@ func _ready() -> void:
 	_player.power_ups = _power_ups
 	_player.died.connect(_on_player_died)
 	run_started.emit()
+
+
+func _persist_run_end(distance: float, coins: int) -> void:
+	var d: Dictionary = SaveManager.data
+	d["coins"] = int(d.get("coins", 0)) + coins
+	if _score != null:
+		d["high_score"] = maxi(int(d.get("high_score", 0)), _score.high_score)
+	d["best_distance"] = maxf(float(d.get("best_distance", 0.0)), distance)
+	SaveManager.request_save()
 
 
 func _on_picked_up(item: Collectible, value: int) -> void:
@@ -71,6 +86,7 @@ func _on_player_died(cause: StringName) -> void:
 	if _restarting:
 		return
 	_restarting = true
+	_persist_run_end(_player.distance_travelled, coins_this_run)
 	run_ended.emit(cause, _player.distance_travelled, coins_this_run)
 	_schedule_restart()
 

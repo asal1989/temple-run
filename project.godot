@@ -16,6 +16,10 @@ run/main_scene="res://scenes/main/Main.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.svg"
 
+[autoload]
+
+SaveManager="*res://scripts/systems/SaveManager.gd"
+
 [display]
 
 window/size/viewport_width=720
