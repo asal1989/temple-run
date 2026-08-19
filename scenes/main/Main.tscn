@@ -1,10 +1,11 @@
-[gd_scene load_steps=45 format=3]
+[gd_scene load_steps=47 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackManager.gd" id="1_track"]
 [ext_resource type="Script" path="res://scripts/systems/GameManager.gd" id="11_game"]
 [ext_resource type="Script" path="res://scripts/world/ObstacleManager.gd" id="12_obs"]
 [ext_resource type="Script" path="res://scripts/world/CoinManager.gd" id="13_coin"]
 [ext_resource type="Script" path="res://scripts/systems/PowerUpManager.gd" id="14_pu"]
+[ext_resource type="Script" path="res://scripts/systems/ScoreManager.gd" id="16_score"]
 [ext_resource type="PackedScene" path="res://scenes/enemies/StoneGuardian.tscn" id="15_enemy"]
 [ext_resource type="PackedScene" path="res://scenes/collectibles/powerups/PuCoinMagnet.tscn" id="40_pucoinmagnet"]
 [ext_resource type="PackedScene" path="res://scenes/collectibles/powerups/PuShield.tscn" id="41_pushield"]
@@ -123,6 +124,12 @@ coin_manager_path = NodePath("../CoinManager")
 player_path = NodePath("../Player")
 game_manager_path = NodePath("..")
 power_up_manager_path = NodePath("../PowerUpManager")
+
+[node name="ScoreManager" type="Node" parent="."]
+script = ExtResource("16_score")
+player_path = NodePath("../Player")
+power_up_manager_path = NodePath("../PowerUpManager")
+game_manager_path = NodePath("..")
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)

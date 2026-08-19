@@ -21,6 +21,7 @@ var _game: GameManager
 var _coins: CoinManager
 var _power: PowerUpManager
 var _enemy: EnemyController
+var _score: ScoreManager
 var _input: SwipeController
 
 
@@ -31,6 +32,7 @@ func _ready() -> void:
 	_coins = get_node_or_null(^"../CoinManager") as CoinManager
 	_power = get_node_or_null(^"../PowerUpManager") as PowerUpManager
 	_enemy = get_node_or_null(^"../StoneGuardian") as EnemyController
+	_score = get_node_or_null(^"../ScoreManager") as ScoreManager
 	_buttons.visible = show_touch_buttons
 	# Resolved by group rather than path so the buttons keep working wherever
 	# the SwipeController ends up living.
@@ -46,7 +48,7 @@ func _process(_delta: float) -> void:
 	if _player == null:
 		_readout.text = "no player"
 		return
-	_readout.text = "FPS %d\nstate %s\nlane %d\ndist %.0f m\ncoins %d\nspeed %.1f m/s\nsegments %d  items %d\nguardian %.1f m%s\n%s" % [
+	_readout.text = "FPS %d\nstate %s\nlane %d\ndist %.0f m\ncoins %d\nspeed %.1f m/s\nsegments %d  items %d\nguardian %.1f m%s\nscore %d  best %d\n%s" % [
 		Engine.get_frames_per_second(),
 		_player.state.state_name(),
 		_player.lane_movement.current_lane,
@@ -57,6 +59,8 @@ func _process(_delta: float) -> void:
 		_coins.get_active_count() if _coins != null else 0,
 		_enemy.get_gap() if _enemy != null else 0.0,
 		"  DANGER" if _enemy != null and _enemy.is_in_danger() else "",
+		_score.score if _score != null else 0,
+		_score.high_score if _score != null else 0,
 		_active_power_ups(),
 	]
 
