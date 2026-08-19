@@ -28,6 +28,11 @@ class_name CameraRig
 @export var look_ahead: float = 9.0
 @export var look_height: float = 1.2
 
+@export_group("Heading")
+## How fast the camera swings round to the new corridor after a corner. Slower
+## than the runner's own turn, so the corner reads as a sweep rather than a cut.
+@export var turn_follow_speed: float = 7.0
+
 @export_group("Tilt")
 ## Radians of roll per metre-per-second of the player's sideways speed.
 @export var tilt_per_speed: float = 0.012
@@ -45,6 +50,8 @@ class_name CameraRig
 var _player: Node3D
 var _camera: Camera3D
 var _tilt: float = 0.0
+## Smoothed yaw of the corridor the camera is looking down.
+var _yaw: float = 0.0
 ## Smoothed local distance of the camera, so returning from an occluded
 ## position eases back out instead of popping.
 var _current_distance: float = 0.0
@@ -59,6 +66,9 @@ func _ready() -> void:
 		push_error("CameraRig: no Camera3D found at camera_path '%s'." % camera_path)
 		return
 	_current_distance = offset.length()
+	if _player is PlayerController:
+		_yaw = (_player as PlayerController).path_frame.basis.get_euler().y
+		rotation.y = _yaw
 	if _player != null:
 		# Snap into place on the first frame instead of flying in from origin.
 		global_position = _player.global_position
@@ -76,12 +86,16 @@ func _physics_process(delta: float) -> void:
 		_damp(global_position.z, target.z, follow_speed_z, delta)
 	)
 
+	_update_heading(delta)
 	_update_tilt(delta)
 	_place_camera(_resolve_distance())
+	# Aim down the corridor. Using world -Z here would leave the camera staring
+	# at the old direction after a corner.
+	var ahead: Vector3 = Basis(Vector3.UP, _yaw) * Vector3(0.0, 0.0, -look_ahead)
 	# Aim with the rig's own up vector, not world up: look_at() sets a global
 	# basis, so passing Vector3.UP here would silently cancel the roll applied
 	# in _update_tilt().
-	_camera.look_at(target + Vector3(0.0, look_height, -look_ahead), global_transform.basis.y)
+	_camera.look_at(target + Vector3(0.0, look_height, 0.0) + ahead, global_transform.basis.y)
 
 
 ## Frame-rate independent exponential smoothing. Plain `lerp(a, b, speed*delta)`
@@ -90,10 +104,24 @@ func _damp(from: float, to: float, speed: float, delta: float) -> float:
 	return lerpf(from, to, 1.0 - exp(-speed * delta))
 
 
+## Swings the rig round to face down the runner's current corridor. Everything
+## else - the offset, the occlusion ray, the look target - is expressed relative
+## to the rig, so this one value is what makes corners work for the camera.
+func _update_heading(delta: float) -> void:
+	if not (_player is PlayerController):
+		return
+	var wanted: float = (_player as PlayerController).path_frame.basis.get_euler().y
+	_yaw = lerp_angle(_yaw, wanted, 1.0 - exp(-turn_follow_speed * delta))
+	rotation.y = _yaw
+
+
 func _update_tilt(delta: float) -> void:
 	var lateral: float = 0.0
-	if _player is CharacterBody3D:
-		lateral = (_player as CharacterBody3D).velocity.x
+	if _player is PlayerController:
+		var p := _player as PlayerController
+		# Project onto the corridor's right axis: velocity.x is a world value
+		# and would read as zero on a corridor running along X.
+		lateral = p.velocity.dot(p.path_frame.basis.x)
 	var wanted: float = clampf(-lateral * tilt_per_speed, -max_tilt, max_tilt)
 	_tilt = _damp(_tilt, wanted, tilt_speed, delta)
 	rotation.z = _tilt

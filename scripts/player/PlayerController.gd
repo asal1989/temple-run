@@ -1,37 +1,53 @@
 extends CharacterBody3D
 class_name PlayerController
-## Assembles lane movement, jumping and sliding into a velocity each physics
-## tick and hands it to `move_and_slide()`.
+## Assembles lane movement, jumping, sliding and turning into a velocity each
+## physics tick and hands it to `move_and_slide()`.
 ##
 ## Deliberately thin: lane maths lives in LaneMovement, input in
 ## SwipeController, and *which* state we are in in PlayerState. This script only
 ## decides what that combination means for velocity.
 ##
-## The player runs toward -Z, which is Godot's forward axis, so the track and
-## the camera can both assume "ahead means smaller Z".
+## ## Path frame
+##
+## The runner does not move along world -Z. It moves along `path_frame`, a
+## transform whose -Z axis points down the current corridor. Position is worked
+## out in that frame's local space:
+##
+##   local.x -> how far off the centre line, i.e. which lane
+##   local.z -> how far along the corridor
+##
+## A turn simply replaces `path_frame` with the corner's exit frame. Everything
+## downstream - lanes, camera, the run animation - keeps working unchanged,
+## because none of them ever referred to world axes.
 
 signal lane_changed(new_lane: int, previous_lane: int)
 signal jumped
 signal landed
 signal slide_started
 signal slide_ended
-## Reserved for Phase 5 (obstacle collisions). Nothing emits it yet.
+signal turned(direction: int)
+## Emitted when a turn was available and the runner ran straight off the corner.
+signal turn_missed
+## Reserved for Phase 5 (obstacle collisions). Fall-outs currently emit it too.
 signal died
 
 @export_group("Run")
-## Metres per second along -Z. Phase 9 will ramp this with distance.
+## Metres per second along the corridor. Phase 9 will ramp this with distance.
 @export var forward_speed: float = GameConfig.BASE_FORWARD_SPEED
 @export var gravity: float = GameConfig.GRAVITY
 ## Terminal falling speed, so a fall off the track never explodes numerically.
 @export var max_fall_speed: float = 40.0
 ## Set false to freeze the runner (menus, pause, game over in later phases).
 @export var running: bool = true
+## Below this world height the runner has left the track entirely and the run
+## restarts. Phase 5 replaces the restart with a proper game over.
+@export var fall_out_height: float = -12.0
 
 @export_group("Jump")
 ## Peak height in metres. Fixed rather than swipe-length dependent: in an
 ## obstacle game the player must be able to predict the arc exactly.
 @export var jump_height: float = 2.2
-## Grace period after walking off an edge during which a jump still works.
+## Grace period after running off an edge during which a jump still works.
 @export var coyote_time: float = 0.12
 ## A jump pressed this long before landing is remembered and fires on touchdown,
 ## so an early swipe is never silently swallowed.
@@ -43,6 +59,13 @@ signal died
 ## straight into a slide is the standard runner answer to "I jumped too early".
 @export var fast_fall_speed: float = 24.0
 
+@export_group("Turning")
+## A turn swipe made this long before reaching the corner still counts, so the
+## player can commit early instead of having to hit an exact window.
+@export var turn_buffer_time: float = 0.6
+## How fast the body swings round to the new heading, in radians per second.
+@export var turn_speed: float = 12.0
+
 @onready var lane_movement: LaneMovement = $LaneMovement
 @onready var swipe_controller: SwipeController = $SwipeController
 @onready var state: PlayerState = $PlayerState
@@ -51,18 +74,34 @@ signal died
 @onready var _slide_collision: CollisionShape3D = $SlideCollision
 @onready var _ceiling_check: RayCast3D = $CeilingCheck
 
+## The corridor the runner is currently travelling down. -Z is forward.
+var path_frame: Transform3D = Transform3D.IDENTITY
+## Total distance run, accumulated along the path so turns do not reset it.
+var distance_travelled: float = 0.0
+
 var _coyote_left: float = 0.0
 var _jump_buffer_left: float = 0.0
 var _slide_left: float = 0.0
 ## Set when the player asks to slide mid-air; consumed on landing.
 var _slide_queued: bool = false
+## Direction of a turn swipe made before reaching the corner, and its lifetime.
+var _turn_request: int = -1
+var _turn_request_left: float = 0.0
+## The corner currently underfoot: {"direction": int, "frame": Transform3D}.
+## `frame` is the corner *pivot*: its origin is where the two centre lines
+## cross, not where the next segment starts.
+var _pending_turn: Dictionary = {}
+## The turn is accepted but not yet applied - the runner has to reach the pivot
+## first. Swinging round the instant the swipe lands would cut the corner
+## diagonally across the pad.
+var _turn_committed: bool = false
 
 
 func _ready() -> void:
 	swipe_controller.swiped.connect(_on_swiped)
 	lane_movement.lane_changed.connect(_on_lane_changed)
-	# Start exactly on the centre lane rather than drifting into it.
-	global_position.x = lane_movement.get_target_x()
+	path_frame = Transform3D(global_transform.basis, global_position)
+	_snap_to_lane()
 	_set_slide_shape(false)
 
 
@@ -73,42 +112,86 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_tick_timers(delta)
+	_try_execute_turn()
 
-	# Lane control stays live in the air on purpose - being able to correct a
-	# lane mid-jump is what makes the obstacle layouts in Phase 5 fair.
-	velocity.x = lane_movement.get_lateral_velocity(global_position.x, delta)
-	velocity.z = -forward_speed
-	_apply_vertical(delta)
+	var local: Vector3 = _to_path_local(global_position)
+	var lateral: float = lane_movement.get_lateral_velocity(local.x, delta)
+	var vertical: float = _resolve_vertical(delta)
 
 	if _jump_buffer_left > 0.0 and _can_jump():
 		_execute_jump()
+		vertical = velocity.y
 
 	if state.is_sliding() and _slide_left <= 0.0 and _has_headroom():
 		_end_slide()
 
-	move_and_slide()
-	_update_state_from_ground()
+	# Build the velocity in corridor space, then rotate it into the world. This
+	# is the only place the path frame is converted, which is why turns need no
+	# changes anywhere else.
+	velocity = path_frame.basis * Vector3(lateral, 0.0, -forward_speed)
+	velocity.y = vertical
 
-	if lane_movement.is_settled(global_position.x):
-		# Kill residual float error so the player sits perfectly on the lane.
-		global_position.x = lane_movement.get_target_x()
+	var before: Vector3 = global_position
+	move_and_slide()
+	# Measure what actually happened, not what was asked for. Counting
+	# forward_speed * delta would keep the odometer climbing while the runner is
+	# jammed against a wall, and TrackManager would spawn track forever chasing
+	# a horizon the runner never reaches.
+	distance_travelled += maxf((global_position - before).dot(-path_frame.basis.z), 0.0)
+	_update_state_from_ground()
+	_face_heading(delta)
+	_check_fall_out()
+
+	if lane_movement.is_settled(_to_path_local(global_position).x):
+		_snap_to_lane()
 
 
 func _tick_timers(delta: float) -> void:
 	_coyote_left = maxf(_coyote_left - delta, 0.0)
 	_jump_buffer_left = maxf(_jump_buffer_left - delta, 0.0)
+	_turn_request_left = maxf(_turn_request_left - delta, 0.0)
+	if _turn_request_left <= 0.0:
+		_turn_request = -1
 	if state.is_sliding():
 		_slide_left = maxf(_slide_left - delta, 0.0)
 
 
-func _apply_vertical(delta: float) -> void:
+func _resolve_vertical(delta: float) -> float:
 	if not state.is_airborne() and is_on_floor():
 		# Small downward bias keeps the body glued to the track over the seams
 		# between segments instead of bouncing.
-		velocity.y = -0.1
-	else:
-		velocity.y = maxf(velocity.y - gravity * delta, -max_fall_speed)
+		return -0.1
+	return maxf(velocity.y - gravity * delta, -max_fall_speed)
 
+
+# --- path frame ---------------------------------------------------------------
+
+func _to_path_local(world: Vector3) -> Vector3:
+	return path_frame.affine_inverse() * world
+
+
+## Removes residual lateral drift so the runner sits exactly on the lane line.
+func _snap_to_lane() -> void:
+	var local: Vector3 = _to_path_local(global_position)
+	local.x = lane_movement.get_target_x()
+	var snapped: Vector3 = path_frame * local
+	global_position = Vector3(snapped.x, global_position.y, snapped.z)
+
+
+## Eases the body round to face down the corridor. Rotating over a few frames
+## rather than snapping is what makes a corner read as a turn instead of a cut.
+func _face_heading(delta: float) -> void:
+	var wanted: float = path_frame.basis.get_euler().y
+	rotation.y = lerp_angle(rotation.y, wanted, 1.0 - exp(-turn_speed * delta))
+
+
+func _check_fall_out() -> void:
+	if global_position.y < fall_out_height:
+		died.emit()
+		reset_run()
+
+
+# --- state --------------------------------------------------------------------
 
 ## Resolves grounded/airborne transitions using post-move contact information.
 ## Must run after move_and_slide(), because that is what refreshes is_on_floor().
@@ -132,6 +215,8 @@ func _update_state_from_ground() -> void:
 	if state.current == PlayerState.State.JUMP and velocity.y <= 0.0:
 		state.change_to(PlayerState.State.FALL)
 
+
+# --- jump ---------------------------------------------------------------------
 
 func _can_jump() -> bool:
 	if not state.accepts_input():
@@ -158,6 +243,8 @@ func _execute_jump() -> void:
 	state.change_to(PlayerState.State.JUMP)
 	jumped.emit()
 
+
+# --- slide --------------------------------------------------------------------
 
 func _request_slide() -> void:
 	if not state.accepts_input():
@@ -193,8 +280,7 @@ func _end_slide(force: bool = false) -> void:
 
 
 ## False when something low is directly overhead, so we never stand up inside
-## geometry. Nothing overhangs the track until Phase 5, but the guard has to
-## exist before the obstacles do.
+## geometry.
 func _has_headroom() -> bool:
 	_ceiling_check.force_raycast_update()
 	return not _ceiling_check.is_colliding()
@@ -208,14 +294,66 @@ func _set_slide_shape(sliding: bool) -> void:
 	_slide_collision.set_deferred(&"disabled", not sliding)
 
 
+# --- turning ------------------------------------------------------------------
+
+## Called by TrackManager when the runner enters a corner. `frame` is the pivot:
+## origin at the crossing of the two centre lines, -Z down the new corridor.
+func enter_turn(direction: int, frame: Transform3D) -> void:
+	_pending_turn = {"direction": direction, "frame": frame}
+	# Honour a swipe the player already made on the approach.
+	_turn_committed = _turn_request == direction
+
+
+## Called by TrackManager when the runner leaves the corner.
+func exit_turn() -> void:
+	if _pending_turn.is_empty():
+		return
+	var missed: bool = not _turn_committed
+	_pending_turn.clear()
+	_turn_committed = false
+	if missed:
+		turn_missed.emit()
+
+
+## SwipeController.Direction of the corner the runner is standing in, or -1
+## when there is none. Phase 10 uses this to flash a turn arrow on the HUD.
+func get_pending_turn_direction() -> int:
+	return _pending_turn.get("direction", -1)
+
+
+## Applies a committed turn once the runner actually reaches the pivot.
+func _try_execute_turn() -> void:
+	if not _turn_committed or _pending_turn.is_empty():
+		return
+	var pivot: Vector3 = (_pending_turn["frame"] as Transform3D).origin
+	var forward: Vector3 = -path_frame.basis.z
+	# Flatten to the ground plane: a jump over the corner must not delay it.
+	var to_pivot: Vector3 = global_position - pivot
+	to_pivot.y = 0.0
+	if to_pivot.dot(forward) < 0.0:
+		return
+
+	var direction: int = _pending_turn["direction"]
+	path_frame = _pending_turn["frame"]
+	_pending_turn.clear()
+	_turn_committed = false
+	_turn_request = -1
+	_turn_request_left = 0.0
+	# Rounding the corner converts the old lane offset into distance along the
+	# new corridor, so the runner physically comes out on the centre line. The
+	# lane index has to follow, or it would steer them back off it.
+	lane_movement.reset()
+	turned.emit(direction)
+
+
+# --- input --------------------------------------------------------------------
+
 func _on_swiped(direction: int) -> void:
 	if not running or not state.accepts_input():
 		return
 	match direction:
-		SwipeController.Direction.LEFT:
-			lane_movement.move_left()
-		SwipeController.Direction.RIGHT:
-			lane_movement.move_right()
+		SwipeController.Direction.LEFT, SwipeController.Direction.RIGHT:
+			_on_horizontal_swipe(direction)
 		SwipeController.Direction.UP:
 			# Buffered rather than acted on immediately: _physics_process fires
 			# it as soon as a jump is legal, which covers the case where the
@@ -225,17 +363,34 @@ func _on_swiped(direction: int) -> void:
 			_request_slide()
 
 
+## In a corner, a swipe toward the exit takes the turn; anywhere else, and for
+## the direction the corner does not go, it is an ordinary lane change.
+func _on_horizontal_swipe(direction: int) -> void:
+	if not _pending_turn.is_empty() and _pending_turn["direction"] == direction:
+		# In the corner and swiping toward the exit: take the turn, and do not
+		# also change lane.
+		_turn_committed = true
+		return
+	_turn_request = direction
+	_turn_request_left = turn_buffer_time
+	if direction == SwipeController.Direction.LEFT:
+		lane_movement.move_left()
+	else:
+		lane_movement.move_right()
+
+
 func _on_lane_changed(new_lane: int, previous_lane: int) -> void:
 	lane_changed.emit(new_lane, previous_lane)
 
 
-## Distance travelled from the spawn point, in metres. The camera and the HUD
-## both read this; Phase 9 turns it into the distance score.
+# --- lifecycle ----------------------------------------------------------------
+
+## Distance run in metres. The HUD reads this; Phase 9 turns it into the score.
 func get_distance_travelled() -> float:
-	return maxf(-global_position.z, 0.0)
+	return distance_travelled
 
 
-## Puts the runner back at the start. Used by restart in a later phase.
+## Puts the runner back at the start. Used by restart and by fall-outs.
 func reset_run() -> void:
 	lane_movement.reset()
 	state.change_to(PlayerState.State.RUN)
@@ -245,6 +400,13 @@ func reset_run() -> void:
 	_jump_buffer_left = 0.0
 	_slide_left = 0.0
 	_slide_queued = false
+	_turn_request = -1
+	_turn_request_left = 0.0
+	_pending_turn.clear()
+	_turn_committed = false
+	distance_travelled = 0.0
 	velocity = Vector3.ZERO
+	path_frame = Transform3D.IDENTITY
 	global_position = Vector3(lane_movement.get_target_x(), 0.0, 0.0)
+	rotation.y = 0.0
 	running = true

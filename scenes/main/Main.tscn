@@ -1,7 +1,12 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackManager.gd" id="1_track"]
-[ext_resource type="PackedScene" path="res://scenes/environment/TrackSegment.tscn" id="2_segment"]
+[ext_resource type="Script" path="res://scripts/world/TrackVariant.gd" id="2_variant"]
+[ext_resource type="Resource" path="res://data/levels/jungle/jungle_straight.tres" id="6_straight"]
+[ext_resource type="Resource" path="res://data/levels/jungle/temple_corridor.tres" id="9_temple"]
+[ext_resource type="Resource" path="res://data/levels/jungle/bridge.tres" id="10_bridge"]
+[ext_resource type="Resource" path="res://data/levels/jungle/turn_left.tres" id="7_left"]
+[ext_resource type="Resource" path="res://data/levels/jungle/turn_right.tres" id="8_right"]
 [ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="3_player"]
 [ext_resource type="Script" path="res://scripts/player/CameraRig.gd" id="4_camera"]
 [ext_resource type="PackedScene" path="res://scenes/ui/DebugHud.tscn" id="5_hud"]
@@ -43,8 +48,9 @@ directional_shadow_max_distance = 60.0
 
 [node name="TrackManager" type="Node3D" parent="."]
 script = ExtResource("1_track")
-segment_scene = ExtResource("2_segment")
 player_path = NodePath("../Player")
+variants = Array[ExtResource("2_variant")]([ExtResource("6_straight"), ExtResource("9_temple"), ExtResource("10_bridge"), ExtResource("7_left"), ExtResource("8_right")])
+starter_variant = ExtResource("6_straight")
 segments_ahead = 6
 
 [node name="Player" parent="." instance=ExtResource("3_player")]

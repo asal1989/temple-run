@@ -1,0 +1,91 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/TrackSegment.gd" id="1_segment"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_ground"]
+albedo_color = Color(0.31, 0.33, 0.24, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_stone"]
+albedo_color = Color(0.42, 0.44, 0.38, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_trim"]
+albedo_color = Color(0.62, 0.55, 0.34, 1)
+roughness = 0.8
+
+[sub_resource type="BoxMesh" id="Mesh_pad"]
+material = SubResource("Mat_ground")
+size = Vector3(12, 1, 12)
+
+[sub_resource type="BoxShape3D" id="Shape_pad"]
+size = Vector3(12, 1, 12)
+
+[sub_resource type="BoxMesh" id="Mesh_wall_long"]
+material = SubResource("Mat_stone")
+size = Vector3(1, 2.4, 12)
+
+[sub_resource type="BoxShape3D" id="Shape_wall_long"]
+size = Vector3(1, 2.4, 12)
+
+[sub_resource type="BoxMesh" id="Mesh_marker"]
+material = SubResource("Mat_trim")
+size = Vector3(1.8, 0.12, 5)
+
+[sub_resource type="BoxShape3D" id="Shape_trigger"]
+size = Vector3(10, 3, 9)
+
+[node name="TrackTurnLeft" type="Node3D"]
+script = ExtResource("1_segment")
+segment_id = &"turn_left"
+exit_offset = Vector3(-6, 0, -6)
+exit_yaw_degrees = 90.0
+turn_direction = 0
+turn_pivot_offset = Vector3(0, 0, -6)
+travel_length = 12.0
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("Mesh_pad")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("Shape_pad")
+
+[node name="WallSide" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 1.2, -6)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="WallSide"]
+mesh = SubResource("Mesh_wall_long")
+
+[node name="Collision" type="CollisionShape3D" parent="WallSide"]
+shape = SubResource("Shape_wall_long")
+
+[node name="WallFar" type="StaticBody3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 1.2, -11.5)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="WallFar"]
+mesh = SubResource("Mesh_wall_long")
+
+[node name="Collision" type="CollisionShape3D" parent="WallFar"]
+shape = SubResource("Shape_wall_long")
+
+[node name="ExitMarker" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.5, 0.06, -6)
+mesh = SubResource("Mesh_marker")
+
+[node name="TurnTrigger" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -5)
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="Collision" type="CollisionShape3D" parent="TurnTrigger"]
+shape = SubResource("Shape_trigger")
