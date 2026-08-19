@@ -91,10 +91,23 @@ func _use_model() -> void:
 		push_error("CharacterVisual: no AnimationPlayer found in the model scene. " +
 			"Import the character with its animations, or add an AnimationLibrary to it.")
 
+	_force_run_loop()
+
 	# The primitive rig is scaffolding; once real art exists it is dead weight.
 	if _rig != null:
 		_rig.queue_free()
 		_rig = null
+
+
+## glTF carries no loop flag, so an imported run cycle plays once and stops.
+## Only the run clip is looped: a slide, a jump and a death should each play
+## through and hold their last pose.
+func _force_run_loop() -> void:
+	if _anim == null:
+		return
+	var clip: String = animation_map.get("RUN", "")
+	if clip != "" and _anim.has_animation(clip):
+		_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
 
 
 func _find_animation_player(node: Node) -> AnimationPlayer:
@@ -143,11 +156,20 @@ func _update_model_animation() -> void:
 		_current_clip = clip
 		_anim.play(clip, blend_time)
 
-	if sync_run_speed and _player.state.current == PlayerState.State.RUN:
-		var speed: float = absf(_player.velocity.z)
-		_anim.speed_scale = maxf(speed / maxf(reference_run_speed, 0.01), 0.1)
-	else:
-		_anim.speed_scale = 1.0
+	match _player.state.current:
+		PlayerState.State.RUN when sync_run_speed:
+			# Along the corridor, not world Z: after a corner the runner may be
+			# travelling on X, where velocity.z reads zero and the legs stall.
+			var speed: float = absf(_player.velocity.dot(-_player.path_frame.basis.z))
+			_anim.speed_scale = maxf(speed / maxf(reference_run_speed, 0.01), 0.1)
+		PlayerState.State.SLIDE:
+			# Stretch the clip over the whole slide. Otherwise the body is back
+			# upright long before the low hitbox expires, and the runner appears
+			# to stand straight through a swing log.
+			var length: float = _anim.get_animation(clip).length
+			_anim.speed_scale = clampf(length / maxf(_player.slide_duration, 0.01), 0.2, 3.0)
+		_:
+			_anim.speed_scale = 1.0
 
 
 ## Forwarded by PlayerController on restart so a revived runner does not unfold

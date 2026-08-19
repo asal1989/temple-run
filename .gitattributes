@@ -14,3 +14,8 @@
 *.ogg binary
 *.wav binary
 *.glb binary
+
+# 3D models. .gltf is JSON text; .glb and friends are binary.
+*.gltf   text eol=lf
+*.glb    binary
+*.fbx    binary

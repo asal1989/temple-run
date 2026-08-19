@@ -85,7 +85,8 @@ func _process(delta: float) -> void:
 		return
 
 	var state: PlayerState = _player.state
-	var speed: float = absf(_player.velocity.z)
+	# Along the corridor, not world Z, so the stride survives a corner.
+	var speed: float = absf(_player.velocity.dot(-_player.path_frame.basis.z))
 	var grounded: bool = not state.is_airborne()
 
 	# Advance the stride by distance, not by time, so the cycle stays in step
