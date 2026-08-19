@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TrackVariant" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/TrackAncientPath.tscn" id="1_vcim8"]
+[ext_resource type="Script" path="res://scripts/world/TrackVariant.gd" id="2_37n8v"]
+
+[resource]
+script = ExtResource("2_37n8v")
+id = &"ancient_path"
+scene = ExtResource("1_vcim8")
+weight = 6.0
+max_consecutive = 3

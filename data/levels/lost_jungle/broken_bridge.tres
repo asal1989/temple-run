@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TrackVariant" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/TrackBrokenBridge.tscn" id="1_busog"]
+[ext_resource type="Script" path="res://scripts/world/TrackVariant.gd" id="2_u6jhm"]
+
+[resource]
+script = ExtResource("2_u6jhm")
+id = &"broken_bridge"
+scene = ExtResource("1_busog")
+weight = 1.5
+min_distance = 400.0
+max_consecutive = 1
+cooldown = 4

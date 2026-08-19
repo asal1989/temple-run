@@ -7,14 +7,45 @@ scenes, and data files do not drift from the artwork.
 All content is original to this project. Nothing here is copied from any
 existing commercial runner.
 
-## Worlds / environments (Phase 4 track themes)
+## Levels
+
+Seven levels are planned. Level 1 is specified in detail; the rest are named
+here so the track catalogue can grow into them without renaming anything.
+
+| # | Id | Name | Status |
+|---|---|---|---|
+| 1 | `lost_jungle`    | Lost Jungle    | **In build.** Full piece list below. |
+| 2 | `desert_ruins`   | Desert Ruins   | Planned |
+| 3 | `ice_cave`       | Ice Cave       | Planned |
+| 4 | `volcano_temple` | Volcano Temple | Planned |
+| 5 | `sky_temple`     | Sky Temple     | Planned |
+| 6 | -                | (unnamed)      | Planned |
+| 7 | -                | (unnamed)      | Planned |
+
+### Level 1 - Lost Jungle
+
+> Deep in the forgotten jungle, ancient temples stand in ruins. Run, dodge and
+> escape with the guardian behind you.
+
+Track pieces, from the level sheet:
+
 | Id | Name | Notes |
 |---|---|---|
-| `jungle_temple`  | Jungle Temple  | Default world. Mossy stone, waterfalls, dense canopy. |
-| `desert_ruins`   | Desert Ruins   | Sandstone, carved statues, warm haze. |
-| `ice_cave`       | Ice Cave       | Blue crystal, dark cavern, cold rim light. |
-| `volcano_temple` | Volcano Temple | Lava channels, ember particles, hot key light. |
-| `sky_temple`     | Sky Temple     | Floating ruins, cloud deck, open sky. |
+| `ancient_path`    | Ancient Path    | Mossy stone slabs, jungle either side. The default piece. |
+| `broken_bridge`   | Broken Bridge   | Rope bridge with a missing span - must be jumped. |
+| `waterfall_pass`  | Waterfall Pass  | Cliff ledge beside falling water. |
+| `temple_corridor` | Temple Corridor | Enclosed stone hall, torches, pillars. |
+| `jungle_bridge`   | Jungle Bridge   | Intact rope bridge over the canopy. |
+| `stone_stairs`    | Stone Stairs    | Stepped rise and fall. Net elevation change is zero so the track never drifts. |
+| `cliff_path`      | Cliff Path      | Ledge with a sheer drop on one side and no railing. |
+
+Plus `turn_left` and `turn_right` corner pads, which are theme-neutral.
+
+Environment props: idol gateway, standing statues, carved columns, palms,
+hanging vines, boulders, torches.
+
+Atmosphere: golden shafts of light, heavy green canopy, waterfalls, warm torch
+light against cool shadow, humid haze.
 
 ## Characters (Phase 11)
 | Id | Name | Notes |

@@ -31,7 +31,7 @@ size = Vector3(8.2, 0.25, 0.3)
 
 [node name="TrackBridge" type="Node3D"]
 script = ExtResource("1_segment")
-segment_id = &"bridge"
+segment_id = &"jungle_bridge"
 obstacle_row_offsets = Array[float]([-7, -17])
 exit_offset = Vector3(0, 0, -24)
 travel_length = 24.0

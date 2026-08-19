@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TrackVariant" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/TrackCliffPath.tscn" id="1_dm631"]
+[ext_resource type="Script" path="res://scripts/world/TrackVariant.gd" id="2_fjcn1"]
+
+[resource]
+script = ExtResource("2_fjcn1")
+id = &"cliff_path"
+scene = ExtResource("1_dm631")
+weight = 2.0
+min_distance = 220.0
+max_consecutive = 1
+cooldown = 2

@@ -1,4 +1,4 @@
-[gd_scene load_steps=41 format=3]
+[gd_scene load_steps=45 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackManager.gd" id="1_track"]
 [ext_resource type="Script" path="res://scripts/systems/GameManager.gd" id="11_game"]
@@ -29,20 +29,25 @@
 [ext_resource type="PackedScene" path="res://scenes/obstacles/ObPillar.tscn" id="25_obpillar"]
 [ext_resource type="PackedScene" path="res://scenes/obstacles/ObBoulder.tscn" id="26_obboulder"]
 [ext_resource type="Script" path="res://scripts/world/TrackVariant.gd" id="2_variant"]
-[ext_resource type="Resource" path="res://data/levels/jungle/jungle_straight.tres" id="6_straight"]
-[ext_resource type="Resource" path="res://data/levels/jungle/temple_corridor.tres" id="9_temple"]
-[ext_resource type="Resource" path="res://data/levels/jungle/bridge.tres" id="10_bridge"]
-[ext_resource type="Resource" path="res://data/levels/jungle/turn_left.tres" id="7_left"]
-[ext_resource type="Resource" path="res://data/levels/jungle/turn_right.tres" id="8_right"]
+[ext_resource type="Resource" path="res://data/levels/lost_jungle/ancient_path.tres" id="50_path"]
+[ext_resource type="Resource" path="res://data/levels/lost_jungle/temple_corridor.tres" id="51_temple"]
+[ext_resource type="Resource" path="res://data/levels/lost_jungle/jungle_bridge.tres" id="52_jbridge"]
+[ext_resource type="Resource" path="res://data/levels/lost_jungle/waterfall_pass.tres" id="53_falls"]
+[ext_resource type="Resource" path="res://data/levels/lost_jungle/cliff_path.tres" id="54_cliff"]
+[ext_resource type="Resource" path="res://data/levels/lost_jungle/stone_stairs.tres" id="55_stairs"]
+[ext_resource type="Resource" path="res://data/levels/lost_jungle/broken_bridge.tres" id="56_broken"]
+[ext_resource type="Resource" path="res://data/levels/lost_jungle/turn_left.tres" id="57_left"]
+[ext_resource type="Resource" path="res://data/levels/lost_jungle/turn_right.tres" id="58_right"]
 [ext_resource type="PackedScene" path="res://scenes/player/Player.tscn" id="3_player"]
 [ext_resource type="Script" path="res://scripts/player/CameraRig.gd" id="4_camera"]
 [ext_resource type="PackedScene" path="res://scenes/ui/DebugHud.tscn" id="5_hud"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_material"]
-sky_top_color = Color(0.28, 0.51, 0.7, 1)
-sky_horizon_color = Color(0.78, 0.78, 0.62, 1)
-ground_bottom_color = Color(0.14, 0.16, 0.11, 1)
-ground_horizon_color = Color(0.6, 0.6, 0.48, 1)
+sky_top_color = Color(0.21, 0.42, 0.6, 1)
+sky_horizon_color = Color(0.72, 0.74, 0.52, 1)
+sky_curve = 0.18
+ground_bottom_color = Color(0.1, 0.13, 0.08, 1)
+ground_horizon_color = Color(0.45, 0.48, 0.34, 1)
 
 [sub_resource type="Sky" id="Sky_env"]
 sky_material = SubResource("Sky_material")
@@ -51,15 +56,23 @@ sky_material = SubResource("Sky_material")
 background_mode = 2
 sky = SubResource("Sky_env")
 ambient_light_source = 3
-ambient_light_energy = 0.45
+ambient_light_color = Color(0.45, 0.55, 0.4, 1)
+ambient_light_energy = 0.55
 tonemap_mode = 2
-tonemap_white = 1.4
+tonemap_white = 1.5
+ssao_enabled = false
+glow_enabled = false
+glow_intensity = 0.5
+glow_bloom = 0.12
+glow_hdr_threshold = 1.1
 fog_enabled = true
-fog_light_color = Color(0.55, 0.62, 0.46, 1)
-fog_sun_scatter = 0.35
-fog_density = 0.0035
-fog_sky_affect = 0.25
-fog_aerial_perspective = 0.1
+fog_light_color = Color(0.4, 0.52, 0.36, 1)
+fog_sun_scatter = 0.5
+fog_density = 0.011
+fog_sky_affect = 0.3
+fog_aerial_perspective = 0.25
+fog_height = 6.0
+fog_height_density = 0.06
 
 [node name="Main" type="Node3D"]
 script = ExtResource("11_game")
@@ -73,17 +86,18 @@ power_up_manager_path = NodePath("PowerUpManager")
 environment = SubResource("Env_jungle")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-rotation_degrees = Vector3(-55, 138, 0)
-light_color = Color(1, 0.89, 0.68, 1)
-light_energy = 1.7
+rotation_degrees = Vector3(-48, 128, 0)
+light_color = Color(1, 0.85, 0.58, 1)
+light_energy = 2.1
+light_angular_distance = 1.2
 shadow_enabled = true
-directional_shadow_max_distance = 60.0
+directional_shadow_max_distance = 70.0
 
 [node name="TrackManager" type="Node3D" parent="."]
 script = ExtResource("1_track")
 player_path = NodePath("../Player")
-variants = Array[ExtResource("2_variant")]([ExtResource("6_straight"), ExtResource("9_temple"), ExtResource("10_bridge"), ExtResource("7_left"), ExtResource("8_right")])
-starter_variant = ExtResource("6_straight")
+variants = Array[ExtResource("2_variant")]([ExtResource("50_path"), ExtResource("51_temple"), ExtResource("52_jbridge"), ExtResource("53_falls"), ExtResource("54_cliff"), ExtResource("55_stairs"), ExtResource("56_broken"), ExtResource("57_left"), ExtResource("58_right")])
+starter_variant = ExtResource("50_path")
 segments_ahead = 6
 
 [node name="ObstacleManager" type="Node3D" parent="."]

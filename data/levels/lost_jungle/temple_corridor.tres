@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TrackVariant" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/TrackTempleCorridor.tscn" id="1_77gyp"]
+[ext_resource type="Script" path="res://scripts/world/TrackVariant.gd" id="2_sitv3"]
+
+[resource]
+script = ExtResource("2_sitv3")
+id = &"temple_corridor"
+scene = ExtResource("1_77gyp")
+weight = 3.0
+min_distance = 80.0

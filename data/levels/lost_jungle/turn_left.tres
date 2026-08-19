@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TrackVariant" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/TrackTurnLeft.tscn" id="1_tx8to"]
+[ext_resource type="Script" path="res://scripts/world/TrackVariant.gd" id="2_4ic85"]
+
+[resource]
+script = ExtResource("2_4ic85")
+id = &"turn_left"
+scene = ExtResource("1_tx8to")
+weight = 2.0
+min_distance = 120.0
+max_consecutive = 1
+cooldown = 2
+is_turn = true

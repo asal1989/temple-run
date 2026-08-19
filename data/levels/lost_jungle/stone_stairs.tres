@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TrackVariant" format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/environment/TrackStoneStairs.tscn" id="1_lq1o4"]
+[ext_resource type="Script" path="res://scripts/world/TrackVariant.gd" id="2_83wwe"]
+
+[resource]
+script = ExtResource("2_83wwe")
+id = &"stone_stairs"
+scene = ExtResource("1_lq1o4")
+weight = 2.0
+min_distance = 300.0
+max_consecutive = 1
+cooldown = 3

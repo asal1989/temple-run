@@ -1,0 +1,186 @@
+[gd_scene load_steps=20 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/TrackSegment.gd" id="1_seg"]
+[ext_resource type="Script" path="res://scripts/world/FoliageScatter.gd" id="2_scatter"]
+[ext_resource type="Texture2D" path="res://assets/environments/nature/Rocks.png" id="3_rock"]
+[ext_resource type="Texture2D" path="res://assets/environments/nature/Grass.png" id="4_grass"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/Bush_Small.gltf" id="10_bush_small"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/Bush.gltf" id="11_bush"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/Bush_Large.gltf" id="12_bush_large"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/Bush_Small_Flowers.gltf" id="13_bush_small_flowers"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/BirchTree_2.gltf" id="14_birchtree_2"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/BirchTree_4.gltf" id="15_birchtree_4"]
+[ext_resource type="PackedScene" path="res://assets/environments/nature/BirchTree_5.gltf" id="16_birchtree_5"]
+
+[sub_resource type="StandardMaterial3D" id="M_path"]
+albedo_color = Color(0.58, 0.56, 0.46, 1)
+albedo_texture = ExtResource("3_rock")
+uv1_scale = Vector3(3, 8, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="M_verge"]
+albedo_color = Color(0.32, 0.46, 0.24, 1)
+albedo_texture = ExtResource("4_grass")
+uv1_scale = Vector3(2, 12, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_floor"]
+albedo_color = Color(0.2, 0.3, 0.16, 1)
+albedo_texture = ExtResource("4_grass")
+uv1_scale = Vector3(8, 12, 1)
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="M_canopy"]
+albedo_color = Color(0.14, 0.24, 0.12, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="X_path"]
+material = SubResource("M_path")
+size = Vector3(9, 1, 24)
+
+[sub_resource type="BoxShape3D" id="S_path"]
+size = Vector3(9, 1, 24)
+
+[sub_resource type="BoxMesh" id="X_verge"]
+material = SubResource("M_verge")
+size = Vector3(1.6, 0.55, 24)
+
+[sub_resource type="BoxMesh" id="X_floor"]
+material = SubResource("M_floor")
+size = Vector3(70, 0.4, 24)
+
+[sub_resource type="BoxMesh" id="X_canopy"]
+material = SubResource("M_canopy")
+size = Vector3(26, 0.5, 24)
+
+[node name="TrackAncientPath" type="Node3D"]
+script = ExtResource("1_seg")
+segment_id = &"ancient_path"
+exit_offset = Vector3(0, 0, -24)
+travel_length = 24.0
+obstacle_row_offsets = Array[float]([-7, -17])
+
+[node name="Ground" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -12)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Mesh" type="MeshInstance3D" parent="Ground"]
+mesh = SubResource("X_path")
+
+[node name="Collision" type="CollisionShape3D" parent="Ground"]
+shape = SubResource("S_path")
+
+[node name="Scenery" type="Node3D" parent="."]
+
+[node name="Floor" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, -12)
+mesh = SubResource("X_floor")
+
+[node name="VergeL" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0.05, -12)
+mesh = SubResource("X_verge")
+
+[node name="VergeR" type="MeshInstance3D" parent="Scenery"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0.05, -12)
+mesh = SubResource("X_verge")
+
+[node name="Foliage" type="Node3D" parent="."]
+
+[node name="Undergrowth" type="Node3D" parent="Foliage"]
+script = ExtResource("2_scatter")
+source_scene = ExtResource("10_bush_small")
+count = 70
+band_near = 5.0
+band_far = 8.0
+length = 24.0
+scale_min = 0.9
+scale_max = 1.5
+seed_value = 11
+leaf_tint = Color(0.3, 0.6, 0.27, 1)
+bark_tint = Color(0.3, 0.34, 0.2, 1)
+visible_until = 55
+
+[node name="BushBank" type="Node3D" parent="Foliage"]
+script = ExtResource("2_scatter")
+source_scene = ExtResource("11_bush")
+count = 50
+band_near = 5.2
+band_far = 10.0
+length = 24.0
+scale_min = 1.0
+scale_max = 1.7
+seed_value = 22
+leaf_tint = Color(0.24, 0.5, 0.22, 1)
+bark_tint = Color(0.3, 0.34, 0.2, 1)
+visible_until = 70
+
+[node name="BushDeep" type="Node3D" parent="Foliage"]
+script = ExtResource("2_scatter")
+source_scene = ExtResource("12_bush_large")
+count = 28
+band_near = 7.0
+band_far = 13.0
+length = 24.0
+scale_min = 1.2
+scale_max = 1.9
+seed_value = 33
+leaf_tint = Color(0.19, 0.42, 0.19, 1)
+bark_tint = Color(0.28, 0.3, 0.18, 1)
+visible_until = 80
+
+[node name="Ferns" type="Node3D" parent="Foliage"]
+script = ExtResource("2_scatter")
+source_scene = ExtResource("13_bush_small_flowers")
+count = 26
+band_near = 5.0
+band_far = 9.0
+length = 24.0
+scale_min = 0.9
+scale_max = 1.4
+seed_value = 44
+leaf_tint = Color(0.26, 0.56, 0.28, 1)
+bark_tint = Color(0.3, 0.34, 0.2, 1)
+visible_until = 50
+
+[node name="CanopyNear" type="Node3D" parent="Foliage"]
+script = ExtResource("2_scatter")
+source_scene = ExtResource("14_birchtree_2")
+count = 14
+band_near = 7.5
+band_far = 14.0
+length = 24.0
+scale_min = 1.0
+scale_max = 1.4
+seed_value = 55
+leaf_tint = Color(0.2, 0.44, 0.19, 1)
+bark_tint = Color(0.32, 0.25, 0.17, 1)
+visible_until = 55
+
+[node name="CanopyMid" type="Node3D" parent="Foliage"]
+script = ExtResource("2_scatter")
+source_scene = ExtResource("15_birchtree_4")
+count = 10
+band_near = 10.0
+band_far = 18.0
+length = 24.0
+scale_min = 1.1
+scale_max = 1.5
+seed_value = 66
+leaf_tint = Color(0.17, 0.38, 0.17, 1)
+bark_tint = Color(0.3, 0.24, 0.16, 1)
+visible_until = 60
+
+[node name="CanopyFar" type="Node3D" parent="Foliage"]
+script = ExtResource("2_scatter")
+source_scene = ExtResource("16_birchtree_5")
+count = 8
+band_near = 14.0
+band_far = 22.0
+length = 24.0
+scale_min = 1.2
+scale_max = 1.6
+seed_value = 77
+leaf_tint = Color(0.15, 0.33, 0.15, 1)
+bark_tint = Color(0.28, 0.22, 0.15, 1)
+visible_until = 65
