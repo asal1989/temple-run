@@ -16,6 +16,7 @@ It is wired up on the **Visual** node of `scenes/player/Player.tscn`:
 |---|---|
 | Model Scene | `assets/characters/adventurer/Ranger.gltf` |
 | Model Rotation Degrees | `(0, 180, 0)` — the model faces +Z, the track runs toward -Z |
+| Model Scale | `0.58` — the raw model is 2.98 m tall; this brings it to the 1.7 m collision capsule |
 | Animation Map | RUN→`Run`, JUMP→`Run`, FALL→`Run`, SLIDE→`Roll`, DEAD→`Death` |
 
 ## Known gap: no jump or fall animation
@@ -29,6 +30,11 @@ combat clips, but **no jump and no fall**. So:
   clip to match `slide_duration` so the body stays low for the whole time the
   slide hitbox is low — without that the character stands back up while still
   under a swing log.
+
+Until then, `hold_pose` on the Visual node pins jump and fall to a single frame
+of the run cycle rather than letting it cycle. A held split-leg frame reads as a
+leap; legs pumping in mid-air do not. Delete the entry for a state once it has a
+real clip of its own.
 
 Two ways to close the gap:
 

@@ -35,6 +35,16 @@ class_name CharacterVisual
 @export var model_scale: float = 1.0
 @export var model_offset: Vector3 = Vector3.ZERO
 
+## States that should hold a single frame of their clip rather than play it,
+## given as a fraction through the clip. The Quaternius pack has no jump or
+## fall animation, so both borrow the run cycle - but *cycling* it in mid-air
+## looks wrong, whereas holding one split-leg frame reads as a leap. Remove an
+## entry once that state has a real clip of its own.
+@export var hold_pose: Dictionary = {
+	"JUMP": 0.25,
+	"FALL": 0.6,
+}
+
 @export_group("Playback")
 ## Crossfade time between clips, in seconds.
 @export var blend_time: float = 0.15
@@ -155,6 +165,13 @@ func _update_model_animation() -> void:
 	if clip != _current_clip:
 		_current_clip = clip
 		_anim.play(clip, blend_time)
+
+	if hold_pose.has(key):
+		# Pin the pose: speed_scale 0 alone would freeze wherever the crossfade
+		# happened to land, so seek explicitly as well.
+		_anim.speed_scale = 0.0
+		_anim.seek(_anim.get_animation(clip).length * float(hold_pose[key]), true)
+		return
 
 	match _player.state.current:
 		PlayerState.State.RUN when sync_run_speed:

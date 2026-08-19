@@ -25,6 +25,11 @@ script = ExtResource("1_player")
 [node name="Visual" type="Node3D" parent="."]
 script = ExtResource("6_visual")
 model_scene = ExtResource("7_model")
+model_scale = 0.58
+hold_pose = {
+"FALL": 0.6,
+"JUMP": 0.25
+}
 animation_map = {
 "DEAD": "Death",
 "FALL": "Run",
