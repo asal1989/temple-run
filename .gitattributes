@@ -1,0 +1,16 @@
+# Godot text resources should keep LF endings so diffs stay clean cross-platform.
+*.gd     text eol=lf
+*.tscn   text eol=lf
+*.tres   text eol=lf
+*.godot  text eol=lf
+*.import text eol=lf
+# Godot 4.4+ resource UIDs - these must be committed so refs stay stable
+*.uid    text eol=lf
+*.json   text eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.ogg binary
+*.wav binary
+*.glb binary

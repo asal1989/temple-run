@@ -1,0 +1,53 @@
+extends CanvasLayer
+class_name DebugHud
+## Phase 1 diagnostics + optional on-screen controls.
+##
+## This is scaffolding, not the real HUD — Phase 10 replaces it. It exists so
+## the runner can be verified on a desktop without a touchscreen, and so the
+## lane/FPS numbers are visible while tuning feel on a device.
+
+@export var player_path: NodePath
+@export var track_manager_path: NodePath
+## Turn the four arrow buttons off once swipes are being tested on a device.
+@export var show_touch_buttons: bool = true
+
+@onready var _readout: Label = $Readout
+@onready var _buttons: Control = $TouchButtons
+
+var _player: PlayerController
+var _track: TrackManager
+var _input: SwipeController
+
+
+func _ready() -> void:
+	_player = get_node_or_null(player_path) as PlayerController
+	_track = get_node_or_null(track_manager_path) as TrackManager
+	_buttons.visible = show_touch_buttons
+	# Resolved by group rather than path so the buttons keep working wherever
+	# the SwipeController ends up living.
+	_input = get_tree().get_first_node_in_group(&"input_source") as SwipeController
+
+	$TouchButtons/Left.pressed.connect(_send.bind(SwipeController.Direction.LEFT))
+	$TouchButtons/Right.pressed.connect(_send.bind(SwipeController.Direction.RIGHT))
+	$TouchButtons/Up.pressed.connect(_send.bind(SwipeController.Direction.UP))
+	$TouchButtons/Down.pressed.connect(_send.bind(SwipeController.Direction.DOWN))
+
+
+func _process(_delta: float) -> void:
+	if _player == null:
+		_readout.text = "no player"
+		return
+	_readout.text = "FPS %d\nstate %s\nlane %d\ndist %.0f m\nheight %.2f m\nspeed %.1f m/s\nsegments %d" % [
+		Engine.get_frames_per_second(),
+		_player.state.state_name(),
+		_player.lane_movement.current_lane,
+		_player.get_distance_travelled(),
+		_player.global_position.y,
+		_player.forward_speed,
+		_track.get_active_segment_count() if _track != null else 0,
+	]
+
+
+func _send(direction: int) -> void:
+	if _input != null:
+		_input.emit_direction(direction)

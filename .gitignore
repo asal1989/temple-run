@@ -1,0 +1,25 @@
+# Godot 4 auto-generated folders
+.godot/
+/android/
+
+# Godot legacy import cache
+.import/
+
+# Exported builds
+/build/
+*.apk
+*.aab
+*.idsig
+
+# Export presets contain local keystore paths / passwords
+export_presets.cfg
+
+# Mono/C# (unused, kept for safety)
+.mono/
+data_*/
+mono_crash.*.json
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp

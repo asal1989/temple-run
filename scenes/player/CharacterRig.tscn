@@ -1,0 +1,196 @@
+[gd_scene load_steps=21 format=3]
+
+[ext_resource type="Script" path="res://scripts/player/CharacterRig.gd" id="1_rig"]
+
+[sub_resource type="StandardMaterial3D" id="Mat_skin"]
+albedo_color = Color(0.84, 0.64, 0.48, 1)
+roughness = 0.85
+
+[sub_resource type="StandardMaterial3D" id="Mat_hair"]
+albedo_color = Color(0.24, 0.15, 0.09, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_shirt"]
+albedo_color = Color(0.83, 0.78, 0.63, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_trousers"]
+albedo_color = Color(0.33, 0.36, 0.24, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="Mat_leather"]
+albedo_color = Color(0.33, 0.21, 0.13, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Mat_pack"]
+albedo_color = Color(0.45, 0.34, 0.2, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="M_pelvis"]
+material = SubResource("Mat_trousers")
+size = Vector3(0.34, 0.2, 0.24)
+
+[sub_resource type="BoxMesh" id="M_chest"]
+material = SubResource("Mat_shirt")
+size = Vector3(0.4, 0.44, 0.26)
+
+[sub_resource type="BoxMesh" id="M_belt"]
+material = SubResource("Mat_leather")
+size = Vector3(0.42, 0.08, 0.28)
+
+[sub_resource type="BoxMesh" id="M_pack"]
+material = SubResource("Mat_pack")
+size = Vector3(0.28, 0.3, 0.14)
+
+[sub_resource type="BoxMesh" id="M_strap"]
+material = SubResource("Mat_leather")
+size = Vector3(0.06, 0.42, 0.03)
+
+[sub_resource type="BoxMesh" id="M_head"]
+material = SubResource("Mat_skin")
+size = Vector3(0.24, 0.24, 0.24)
+
+[sub_resource type="BoxMesh" id="M_hair"]
+material = SubResource("Mat_hair")
+size = Vector3(0.26, 0.09, 0.25)
+
+[sub_resource type="BoxMesh" id="M_upperarm"]
+material = SubResource("Mat_shirt")
+size = Vector3(0.12, 0.3, 0.13)
+
+[sub_resource type="BoxMesh" id="M_forearm"]
+material = SubResource("Mat_skin")
+size = Vector3(0.11, 0.28, 0.12)
+
+[sub_resource type="BoxMesh" id="M_hand"]
+material = SubResource("Mat_leather")
+size = Vector3(0.12, 0.11, 0.13)
+
+[sub_resource type="BoxMesh" id="M_thigh"]
+material = SubResource("Mat_trousers")
+size = Vector3(0.15, 0.36, 0.16)
+
+[sub_resource type="BoxMesh" id="M_shin"]
+material = SubResource("Mat_trousers")
+size = Vector3(0.13, 0.34, 0.14)
+
+[sub_resource type="BoxMesh" id="M_boot"]
+material = SubResource("Mat_leather")
+size = Vector3(0.16, 0.12, 0.26)
+
+[node name="CharacterRig" type="Node3D"]
+script = ExtResource("1_rig")
+
+[node name="Root" type="Node3D" parent="."]
+
+[node name="Hips" type="Node3D" parent="Root"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.88, 0)
+
+[node name="Pelvis" type="MeshInstance3D" parent="Root/Hips"]
+mesh = SubResource("M_pelvis")
+
+[node name="Torso" type="Node3D" parent="Root/Hips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+
+[node name="Chest" type="MeshInstance3D" parent="Root/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.22, 0)
+mesh = SubResource("M_chest")
+
+[node name="Belt" type="MeshInstance3D" parent="Root/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("M_belt")
+
+[node name="Pack" type="MeshInstance3D" parent="Root/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0.2)
+mesh = SubResource("M_pack")
+
+[node name="StrapL" type="MeshInstance3D" parent="Root/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, 0.24, -0.13)
+mesh = SubResource("M_strap")
+
+[node name="StrapR" type="MeshInstance3D" parent="Root/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, 0.24, -0.13)
+mesh = SubResource("M_strap")
+
+[node name="Neck" type="Node3D" parent="Root/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.46, 0)
+
+[node name="Head" type="MeshInstance3D" parent="Root/Hips/Torso/Neck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0)
+mesh = SubResource("M_head")
+
+[node name="Hair" type="MeshInstance3D" parent="Root/Hips/Torso/Neck"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, -0.01)
+mesh = SubResource("M_hair")
+
+[node name="ArmL" type="Node3D" parent="Root/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.4, 0)
+
+[node name="UpperArm" type="MeshInstance3D" parent="Root/Hips/Torso/ArmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+mesh = SubResource("M_upperarm")
+
+[node name="Elbow" type="Node3D" parent="Root/Hips/Torso/ArmL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+
+[node name="Forearm" type="MeshInstance3D" parent="Root/Hips/Torso/ArmL/Elbow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+mesh = SubResource("M_forearm")
+
+[node name="Hand" type="MeshInstance3D" parent="Root/Hips/Torso/ArmL/Elbow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+mesh = SubResource("M_hand")
+
+[node name="ArmR" type="Node3D" parent="Root/Hips/Torso"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.4, 0)
+
+[node name="UpperArm" type="MeshInstance3D" parent="Root/Hips/Torso/ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.15, 0)
+mesh = SubResource("M_upperarm")
+
+[node name="Elbow" type="Node3D" parent="Root/Hips/Torso/ArmR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+
+[node name="Forearm" type="MeshInstance3D" parent="Root/Hips/Torso/ArmR/Elbow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+mesh = SubResource("M_forearm")
+
+[node name="Hand" type="MeshInstance3D" parent="Root/Hips/Torso/ArmR/Elbow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.3, 0)
+mesh = SubResource("M_hand")
+
+[node name="LegL" type="Node3D" parent="Root/Hips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, -0.1, 0)
+
+[node name="Thigh" type="MeshInstance3D" parent="Root/Hips/LegL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("M_thigh")
+
+[node name="Knee" type="Node3D" parent="Root/Hips/LegL"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+
+[node name="Shin" type="MeshInstance3D" parent="Root/Hips/LegL/Knee"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, 0)
+mesh = SubResource("M_shin")
+
+[node name="Boot" type="MeshInstance3D" parent="Root/Hips/LegL/Knee"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, -0.04)
+mesh = SubResource("M_boot")
+
+[node name="LegR" type="Node3D" parent="Root/Hips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.1, 0)
+
+[node name="Thigh" type="MeshInstance3D" parent="Root/Hips/LegR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+mesh = SubResource("M_thigh")
+
+[node name="Knee" type="Node3D" parent="Root/Hips/LegR"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, 0)
+
+[node name="Shin" type="MeshInstance3D" parent="Root/Hips/LegR/Knee"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, 0)
+mesh = SubResource("M_shin")
+
+[node name="Boot" type="MeshInstance3D" parent="Root/Hips/LegR/Knee"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.36, -0.04)
+mesh = SubResource("M_boot")
