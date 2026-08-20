@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/screens/HudScreen.gd" id="1_scr"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/coin.png" id="2_coin"]
 
 [node name="HudScreen" type="Control"]
 anchors_preset=15
@@ -24,6 +25,14 @@ offset_right=150.0
 offset_bottom=30.0
 theme_override_font_sizes/font_size=20
 text="Score 0"
+
+[node name="CoinIcon" type="TextureRect" parent="Top"]
+custom_minimum_size = Vector2(24, 24)
+offset_top=3
+offset_bottom=27
+texture=ExtResource("2_coin")
+expand_mode=1
+stretch_mode=5
 
 [node name="Coins" type="Label" parent="Top"]
 offset_left=0.0

@@ -1,9 +1,12 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackSegment.gd" id="1_seg"]
 [ext_resource type="Script" path="res://scripts/world/FoliageScatter.gd" id="2_scatter"]
+[ext_resource type="Script" path="res://scripts/world/RockScatter.gd" id="8_rocks"]
+[ext_resource type="Script" path="res://scripts/world/VineScatter.gd" id="9_vines"]
 [ext_resource type="Texture2D" path="res://assets/environments/nature/Rocks.png" id="3_rock"]
 [ext_resource type="Texture2D" path="res://assets/environments/nature/Grass.png" id="4_grass"]
+[ext_resource type="Texture2D" path="res://assets/environments/nature/TempleFloorCarved.png" id="3_floor_new"]
 [ext_resource type="PackedScene" path="res://assets/environments/nature/Bush_Small.gltf" id="10_bush_small"]
 [ext_resource type="PackedScene" path="res://assets/environments/nature/Bush.gltf" id="11_bush"]
 [ext_resource type="PackedScene" path="res://assets/environments/nature/Bush_Large.gltf" id="12_bush_large"]
@@ -14,7 +17,7 @@
 
 [sub_resource type="StandardMaterial3D" id="M_path"]
 albedo_color = Color(0.58, 0.56, 0.46, 1)
-albedo_texture = ExtResource("3_rock")
+albedo_texture = ExtResource("3_floor_new")
 uv1_scale = Vector3(3, 8, 1)
 roughness = 0.95
 
@@ -86,6 +89,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0.05, -12)
 mesh = SubResource("X_verge")
 
 [node name="Foliage" type="Node3D" parent="."]
+
+[node name="Rocks" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("8_rocks")
+count = 10
+band_near = 6.0
+band_far = 12.0
+length = 24.0
+seed_value = 301
+
+[node name="Vines" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("9_vines")
+count = 14
+band_near = 6.5
+band_far = 12.5
+length = 24.0
+hang_height_min = 2.8
+hang_height_max = 4.8
+seed_value = 302
 
 [node name="Undergrowth" type="Node3D" parent="Foliage"]
 script = ExtResource("2_scatter")

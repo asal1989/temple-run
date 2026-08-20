@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/ui/screens/UpgradesScreen.gd" id="1_scr"]
+[ext_resource type="Texture2D" path="res://assets/ui/icons/coin.png" id="2_coin"]
 
 [node name="UpgradesScreen" type="Control"]
 anchors_preset=15
@@ -41,10 +42,20 @@ offset_bottom=52.0
 theme_override_font_sizes/font_size=26
 text="UPGRADES"
 
-[node name="Coins" type="Label" parent="Panel"]
+[node name="CoinIcon" type="TextureRect" parent="Panel"]
+custom_minimum_size = Vector2(24, 24)
 offset_left=16.0
+offset_top=63.0
+offset_right=40.0
+offset_bottom=87.0
+texture=ExtResource("2_coin")
+expand_mode=1
+stretch_mode=5
+
+[node name="Coins" type="Label" parent="Panel"]
+offset_left=46.0
 offset_top=60.0
-offset_right=216.0
+offset_right=246.0
 offset_bottom=90.0
 theme_override_font_sizes/font_size=20
 text="0"

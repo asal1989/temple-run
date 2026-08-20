@@ -5,9 +5,9 @@ extends Control
 ## coins/gems rather than a real-money purchase flow.
 
 const OFFERS := [
-	{"id": &"shield", "label": "Shield", "cost": 80},
-	{"id": &"coin_magnet", "label": "Coin Magnet", "cost": 60},
-	{"id": &"speed_boost", "label": "Speed Boost", "cost": 60},
+	{"id": &"shield", "label": "Shield", "cost": 80, "icon": "res://assets/ui/icons/shield.png"},
+	{"id": &"coin_magnet", "label": "Coin Magnet", "cost": 60, "icon": "res://assets/ui/icons/magnet.png"},
+	{"id": &"speed_boost", "label": "Speed Boost", "cost": 60, "icon": "res://assets/ui/icons/speed.png"},
 ]
 
 @onready var _ui: UIManager = get_node("/root/Main/UIManager")
@@ -29,6 +29,13 @@ func on_shown() -> void:
 
 func _build_row(offer: Dictionary) -> void:
 	var row := HBoxContainer.new()
+	if offer.has("icon"):
+		var icon := TextureRect.new()
+		icon.texture = load(offer["icon"])
+		icon.custom_minimum_size = Vector2(28, 28)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
 	var label := Label.new()
 	label.custom_minimum_size = Vector2(220, 0)
 	label.text = "%s  (%d coins)" % [offer["label"], offer["cost"]]

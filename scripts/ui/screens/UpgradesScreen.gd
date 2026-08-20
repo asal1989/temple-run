@@ -7,6 +7,14 @@ extends Control
 @onready var _rows: VBoxContainer = $Panel/Rows
 @onready var _coins_label: Label = $Panel/Coins
 
+const _ICONS := {
+	&"speed": "res://assets/ui/icons/speed.png",
+	&"coin_magnet": "res://assets/ui/icons/magnet.png",
+	&"shield_duration": "res://assets/ui/icons/shield.png",
+	&"jump_power": "res://assets/ui/icons/jump_power.png",
+	&"score_multiplier": "res://assets/ui/icons/score_multiplier.png",
+}
+
 var _um: UpgradeManager
 var _row_nodes: Dictionary = {}
 
@@ -24,6 +32,13 @@ func on_shown() -> void:
 
 func _build_row(id: StringName) -> void:
 	var row := HBoxContainer.new()
+	if _ICONS.has(id):
+		var icon := TextureRect.new()
+		icon.texture = load(_ICONS[id])
+		icon.custom_minimum_size = Vector2(28, 28)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		row.add_child(icon)
 	var label := Label.new()
 	label.custom_minimum_size = Vector2(220, 0)
 	var level_label := Label.new()

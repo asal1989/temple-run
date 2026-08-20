@@ -1,9 +1,11 @@
-[gd_scene load_steps=40 format=3]
+[gd_scene load_steps=42 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackSegment.gd" id="0_seg"]
 [ext_resource type="Script" path="res://scripts/world/FoliageScatter.gd" id="1_scatter"]
 [ext_resource type="Texture2D" path="res://assets/environments/nature/Rocks.png" id="3_rock"]
 [ext_resource type="Texture2D" path="res://assets/environments/nature/Grass.png" id="4_grass"]
+[ext_resource type="Texture2D" path="res://assets/environments/nature/TempleFloorCarved.png" id="3_floor_new"]
+[ext_resource type="Texture2D" path="res://assets/environments/nature/MossyWallVines.png" id="3_wall_new"]
 [ext_resource type="PackedScene" path="res://assets/environments/nature/Bush_Small.gltf" id="20_bush_small"]
 [ext_resource type="PackedScene" path="res://assets/environments/nature/Bush.gltf" id="21_bush"]
 [ext_resource type="PackedScene" path="res://assets/environments/nature/Bush_Large.gltf" id="22_bush_large"]
@@ -14,13 +16,13 @@
 
 [sub_resource type="StandardMaterial3D" id="M_path"]
 albedo_color = Color(0.58, 0.56, 0.46, 1)
-albedo_texture = ExtResource("3_rock")
+albedo_texture = ExtResource("3_floor_new")
 uv1_scale = Vector3(3, 8, 1)
 roughness = 0.95
 
 [sub_resource type="StandardMaterial3D" id="M_wall"]
 albedo_color = Color(0.5, 0.5, 0.42, 1)
-albedo_texture = ExtResource("3_rock")
+albedo_texture = ExtResource("3_wall_new")
 uv1_scale = Vector3(1, 6, 1)
 roughness = 0.95
 
