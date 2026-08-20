@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/adventurer/Rogue.gltf" id="1_qlmj4"]
+[ext_resource type="Script" path="res://scripts/systems/CharacterData.gd" id="2_d35gu"]
+
+[resource]
+script = ExtResource("2_d35gu")
+id = &"jungle_hunter"
+display_name = "Jungle Hunter"
+model_scene = ExtResource("1_qlmj4")
+unlock_cost = 1000
+coin_bonus_multiplier = 1.2

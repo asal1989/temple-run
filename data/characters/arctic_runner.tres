@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/adventurer/Rogue.gltf" id="1_psvcu"]
+[ext_resource type="Script" path="res://scripts/systems/CharacterData.gd" id="2_a4qyr"]
+
+[resource]
+script = ExtResource("2_a4qyr")
+id = &"arctic_runner"
+display_name = "Arctic Runner"
+model_scene = ExtResource("1_psvcu")
+unlock_cost = 750
+jump_multiplier = 1.12
+shield_bonus_seconds = 2.0

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/adventurer/Ranger.gltf" id="1_sv4u0"]
+[ext_resource type="Script" path="res://scripts/systems/CharacterData.gd" id="2_tq7vi"]
+
+[resource]
+script = ExtResource("2_tq7vi")
+model_scene = ExtResource("1_sv4u0")

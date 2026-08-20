@@ -30,6 +30,11 @@ signal high_score_changed(high_score: int)
 
 var _player: PlayerController
 var _power_ups: PowerUpManager
+## Set by CharacterManager when the selected character changes. Composed into
+## the ramp rather than left to whichever system happens to write
+## forward_speed last - CharacterManager and the difficulty ramp both have a
+## legitimate claim on this value, and only one can win a same-frame race.
+var character_speed_multiplier: float = 1.0
 var score: int = 0
 var high_score: int = 0
 var best_distance: float = 0.0
@@ -66,7 +71,7 @@ func _apply_speed_ramp() -> void:
 	# boost power-up sets its own value and must not be fought every frame.
 	if _power_ups != null and _power_ups.is_active(PowerUpManager.SPEED):
 		return
-	_player.forward_speed = lerpf(base_speed, max_speed, get_difficulty())
+	_player.forward_speed = lerpf(base_speed, max_speed, get_difficulty()) * character_speed_multiplier
 
 
 func _update_score() -> void:

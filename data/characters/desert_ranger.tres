@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CharacterData" format=3]
+
+[ext_resource type="PackedScene" path="res://assets/characters/adventurer/Ranger.gltf" id="1_leycd"]
+[ext_resource type="Script" path="res://scripts/systems/CharacterData.gd" id="2_cfmpo"]
+
+[resource]
+script = ExtResource("2_cfmpo")
+id = &"desert_ranger"
+display_name = "Desert Ranger"
+model_scene = ExtResource("1_leycd")
+unlock_cost = 500
+speed_multiplier = 1.08
