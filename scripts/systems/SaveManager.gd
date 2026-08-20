@@ -97,7 +97,17 @@ func _merge_with_defaults(loaded_data: Dictionary) -> void:
 		if typeof(default_value) == TYPE_DICTIONARY and typeof(loaded_value) == TYPE_DICTIONARY:
 			var merged: Dictionary = default_value.duplicate(true)
 			for sub_key in loaded_value.keys():
-				merged[sub_key] = _coerce(default_value.get(sub_key), loaded_value[sub_key])
+				# A sub-key the template does not define - "missions" and
+				# "powerup_stock" are keyed by ids only known at runtime, not
+				# fixed at compile time - has nothing to coerce against.
+				# Coercing it against a missing (Nil) default previously threw
+				# every one of those values away on the very next load, which
+				# is how a completed mission's stored {"completed": true}
+				# turned into a bare null the moment the game restarted.
+				if default_value.has(sub_key):
+					merged[sub_key] = _coerce(default_value[sub_key], loaded_value[sub_key])
+				else:
+					merged[sub_key] = loaded_value[sub_key]
 			data[key] = merged
 		else:
 			data[key] = _coerce(default_value, loaded_value)

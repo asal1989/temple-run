@@ -173,8 +173,11 @@ func get_all_ids() -> Array:
 func _load_progress() -> void:
 	var saved: Dictionary = SaveManager.data.get("missions", {})
 	for id_str in saved.keys():
-		var entry: Dictionary = saved[id_str]
-		if entry.has("progress"):
+		# Defensive: tolerate a malformed entry from an already-corrupted save
+		# on disk (see the SaveManager fix this shipped alongside) rather than
+		# crashing every subsequent load.
+		var entry: Variant = saved[id_str]
+		if typeof(entry) == TYPE_DICTIONARY and entry.has("progress"):
 			_lifetime[StringName(id_str)] = float(entry["progress"])
 
 
