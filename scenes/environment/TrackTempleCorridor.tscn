@@ -1,7 +1,9 @@
-[gd_scene load_steps=42 format=3]
+[gd_scene load_steps=44 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackSegment.gd" id="0_seg"]
 [ext_resource type="Script" path="res://scripts/world/FoliageScatter.gd" id="1_scatter"]
+[ext_resource type="Script" path="res://scripts/world/PillarScatter.gd" id="20_pillars"]
+[ext_resource type="Texture2D" path="res://assets/environments/nature/StonePillarCarved.png" id="21_pillar_tex"]
 [ext_resource type="Texture2D" path="res://assets/environments/nature/Rocks.png" id="3_rock"]
 [ext_resource type="Texture2D" path="res://assets/environments/nature/Grass.png" id="4_grass"]
 [ext_resource type="Texture2D" path="res://assets/environments/nature/TempleFloorCarved.png" id="3_floor_new"]
@@ -141,6 +143,16 @@ mesh = SubResource("X_moss")
 [node name="MossR" type="MeshInstance3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 4.55, -12)
 mesh = SubResource("X_moss")
+
+[node name="Pillars" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("20_pillars")
+texture = ExtResource("21_pillar_tex")
+count = 6
+band_near = 5.55
+band_far = 5.75
+length = 24.0
+height = 4.4
+seed_value = 304
 
 [node name="Foliage" type="Node3D" parent="."]
 

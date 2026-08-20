@@ -1,9 +1,11 @@
-[gd_scene load_steps=23 format=3]
+[gd_scene load_steps=25 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackSegment.gd" id="1_seg"]
 [ext_resource type="Script" path="res://scripts/world/FoliageScatter.gd" id="2_scatter"]
 [ext_resource type="Script" path="res://scripts/world/RockScatter.gd" id="8_rocks"]
 [ext_resource type="Script" path="res://scripts/world/VineScatter.gd" id="9_vines"]
+[ext_resource type="Script" path="res://scripts/world/PillarScatter.gd" id="20_pillars"]
+[ext_resource type="Texture2D" path="res://assets/environments/nature/StonePillarCarved.png" id="21_pillar_tex"]
 [ext_resource type="Texture2D" path="res://assets/environments/nature/Rocks.png" id="3_rock"]
 [ext_resource type="Texture2D" path="res://assets/environments/nature/Grass.png" id="4_grass"]
 [ext_resource type="Texture2D" path="res://assets/environments/nature/TempleFloorCarved.png" id="3_floor_new"]
@@ -107,6 +109,15 @@ length = 24.0
 hang_height_min = 2.8
 hang_height_max = 4.8
 seed_value = 302
+
+[node name="Pillars" type="MultiMeshInstance3D" parent="."]
+script = ExtResource("20_pillars")
+texture = ExtResource("21_pillar_tex")
+count = 6
+band_near = 5.7
+band_far = 5.9
+length = 24.0
+seed_value = 303
 
 [node name="Undergrowth" type="Node3D" parent="Foliage"]
 script = ExtResource("2_scatter")
