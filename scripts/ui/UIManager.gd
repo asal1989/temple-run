@@ -21,9 +21,20 @@ var game: GameManager
 var score: ScoreManager
 
 
-func _ready() -> void:
+## _enter_tree(), not _ready(): notifications propagate _enter_tree() TOP DOWN
+## (parent before children) but _ready() BOTTOM UP (children before parent).
+## Every screen here is a child of this node and reads `game`/`score` from its
+## own _ready() to wire up signals - if those fields were only set in this
+## node's _ready(), every screen's _ready() would run first and see them
+## still null. That silently broke HudScreen's run_ended connection: the
+## screen never crashed, it just never heard about the run ending, so death
+## never transitioned to the Game Over screen.
+func _enter_tree() -> void:
 	game = get_node_or_null(game_manager_path) as GameManager
 	score = get_node_or_null(score_manager_path) as ScoreManager
+
+
+func _ready() -> void:
 	for child in get_children():
 		if child is Control:
 			_screens[StringName(child.name)] = child
