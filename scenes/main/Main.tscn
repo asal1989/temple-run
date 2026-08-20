@@ -1,4 +1,4 @@
-[gd_scene load_steps=57 format=3]
+[gd_scene load_steps=69 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackManager.gd" id="1_track"]
 [ext_resource type="Script" path="res://scripts/systems/GameManager.gd" id="11_game"]
@@ -9,6 +9,18 @@
 [ext_resource type="Script" path="res://scripts/systems/MissionManager.gd" id="17_mission"]
 [ext_resource type="Script" path="res://scripts/systems/DailyRewardManager.gd" id="18_daily"]
 [ext_resource type="Script" path="res://scripts/systems/CharacterManager.gd" id="19_charmgr"]
+[ext_resource type="Script" path="res://scripts/ui/UIManager.gd" id="30_uimgr"]
+[ext_resource type="Script" path="res://scripts/systems/UpgradeManager.gd" id="31_upmgr"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/MainMenu.tscn" id="320_mainmenu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/HUD.tscn" id="321_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/Pause.tscn" id="322_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/GameOver.tscn" id="323_gameover"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/CharacterSelect.tscn" id="324_characterselect"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/Upgrades.tscn" id="325_upgrades"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/Missions.tscn" id="326_missions"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/Shop.tscn" id="327_shop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/Settings.tscn" id="328_settings"]
+[ext_resource type="PackedScene" path="res://scenes/ui/screens/DailyReward.tscn" id="329_dailyreward"]
 [ext_resource type="Script" path="res://scripts/systems/CharacterData.gd" id="19b_chardata"]
 [ext_resource type="Resource" path="res://data/characters/explorer.tres" id="20_explorer"]
 [ext_resource type="Resource" path="res://data/characters/desert_ranger.tres" id="21_ranger"]
@@ -157,6 +169,37 @@ script = ExtResource("19_charmgr")
 player_path = NodePath("../Player")
 score_manager_path = NodePath("../ScoreManager")
 roster = Array[ExtResource("19b_chardata")]([ExtResource("20_explorer"), ExtResource("21_ranger"), ExtResource("22_arctic"), ExtResource("23_hunter")])
+
+[node name="UpgradeManager" type="Node" parent="."]
+script = ExtResource("31_upmgr")
+score_manager_path = NodePath("../ScoreManager")
+power_up_manager_path = NodePath("../PowerUpManager")
+
+[node name="UIManager" type="CanvasLayer" parent="."]
+script = ExtResource("30_uimgr")
+game_manager_path = NodePath("..")
+score_manager_path = NodePath("../ScoreManager")
+save_manager_path = NodePath("/root/SaveManager")
+
+[node name="MainMenu" parent="UIManager" instance=ExtResource("320_mainmenu")]
+
+[node name="HUD" parent="UIManager" instance=ExtResource("321_hud")]
+
+[node name="Pause" parent="UIManager" instance=ExtResource("322_pause")]
+
+[node name="GameOver" parent="UIManager" instance=ExtResource("323_gameover")]
+
+[node name="CharacterSelect" parent="UIManager" instance=ExtResource("324_characterselect")]
+
+[node name="Upgrades" parent="UIManager" instance=ExtResource("325_upgrades")]
+
+[node name="Missions" parent="UIManager" instance=ExtResource("326_missions")]
+
+[node name="Shop" parent="UIManager" instance=ExtResource("327_shop")]
+
+[node name="Settings" parent="UIManager" instance=ExtResource("328_settings")]
+
+[node name="DailyReward" parent="UIManager" instance=ExtResource("329_dailyreward")]
 
 [node name="Player" parent="." instance=ExtResource("3_player")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)

@@ -35,6 +35,10 @@ var _power_ups: PowerUpManager
 ## forward_speed last - CharacterManager and the difficulty ramp both have a
 ## legitimate claim on this value, and only one can win a same-frame race.
 var character_speed_multiplier: float = 1.0
+## Set by UpgradeManager. Composed the same way as the character multiplier -
+## see that field's note.
+var upgrade_speed_multiplier: float = 1.0
+var upgrade_score_multiplier: float = 1.0
 var score: int = 0
 var high_score: int = 0
 var best_distance: float = 0.0
@@ -71,11 +75,14 @@ func _apply_speed_ramp() -> void:
 	# boost power-up sets its own value and must not be fought every frame.
 	if _power_ups != null and _power_ups.is_active(PowerUpManager.SPEED):
 		return
-	_player.forward_speed = lerpf(base_speed, max_speed, get_difficulty()) * character_speed_multiplier
+	_player.forward_speed = (lerpf(base_speed, max_speed, get_difficulty())
+		* character_speed_multiplier * upgrade_speed_multiplier)
 
 
 func _update_score() -> void:
-	var multiplier: float = _power_ups.get_score_multiplier() if _power_ups != null else 1.0
+	var multiplier: float = upgrade_score_multiplier
+	if _power_ups != null:
+		multiplier *= _power_ups.get_score_multiplier()
 	var distance_points: float = _player.distance_travelled * points_per_metre
 	var total: int = int(round((distance_points + _coin_points) * multiplier))
 	if total != score:

@@ -1,0 +1,74 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/CharacterSelectScreen.gd" id="1_scr"]
+
+[node name="CharacterSelectScreen" type="Control"]
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+grow_horizontal=2
+grow_vertical=2
+script=ExtResource("1_scr")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+grow_horizontal=2
+grow_vertical=2
+color=Color(0.08, 0.1, 0.06, 0.92)
+[node name="Panel" type="Panel" parent="."]
+offset_left=110.0
+offset_top=200.0
+offset_right=610.0
+offset_bottom=660.0
+self_modulate=Color(0.13, 0.16, 0.1, 0.97)
+
+
+[node name="Back" type="Button" parent="Panel"]
+offset_left=16.0
+offset_top=12.0
+offset_right=126.0
+offset_bottom=52.0
+theme_override_font_sizes/font_size=18
+text="< BACK"
+
+[node name="Name" type="Label" parent="Panel"]
+offset_left=30.0
+offset_top=70.0
+offset_right=470.0
+offset_bottom=110.0
+theme_override_font_sizes/font_size=28
+text="EXPLORER"
+
+[node name="Stats" type="Label" parent="Panel"]
+offset_left=30.0
+offset_top=120.0
+offset_right=470.0
+offset_bottom=150.0
+theme_override_font_sizes/font_size=16
+text="stats"
+
+[node name="Left" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=180.0
+offset_right=100.0
+offset_bottom=240.0
+theme_override_font_sizes/font_size=26
+text="<"
+
+[node name="Right" type="Button" parent="Panel"]
+offset_left=400.0
+offset_top=180.0
+offset_right=470.0
+offset_bottom=240.0
+theme_override_font_sizes/font_size=26
+text=">"
+
+[node name="Action" type="Button" parent="Panel"]
+offset_left=130.0
+offset_top=370.0
+offset_right=370.0
+offset_bottom=430.0
+theme_override_font_sizes/font_size=20
+text="SELECT"

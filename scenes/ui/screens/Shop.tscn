@@ -1,0 +1,57 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/ShopScreen.gd" id="1_scr"]
+
+[node name="ShopScreen" type="Control"]
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+grow_horizontal=2
+grow_vertical=2
+script=ExtResource("1_scr")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+grow_horizontal=2
+grow_vertical=2
+color=Color(0.08, 0.1, 0.06, 0.92)
+[node name="Panel" type="Panel" parent="."]
+offset_left=140.0
+offset_top=220.0
+offset_right=580.0
+offset_bottom=640.0
+self_modulate=Color(0.13, 0.16, 0.1, 0.97)
+
+
+[node name="Back" type="Button" parent="Panel"]
+offset_left=16.0
+offset_top=12.0
+offset_right=126.0
+offset_bottom=52.0
+theme_override_font_sizes/font_size=18
+text="< BACK"
+
+[node name="Title" type="Label" parent="Panel"]
+offset_left=150.0
+offset_top=12.0
+offset_right=400.0
+offset_bottom=52.0
+theme_override_font_sizes/font_size=26
+text="SHOP"
+
+[node name="Coins" type="Label" parent="Panel"]
+offset_left=16.0
+offset_top=60.0
+offset_right=216.0
+offset_bottom=90.0
+theme_override_font_sizes/font_size=20
+text="0"
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+offset_left=20
+offset_top=100
+offset_right=420
+offset_bottom=400
+theme_override_constants/separation=16

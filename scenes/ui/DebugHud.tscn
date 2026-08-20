@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/ui/DebugHud.gd" id="1_hud"]
 
 [node name="DebugHud" type="CanvasLayer"]
+visible = false
 script = ExtResource("1_hud")
 
 [node name="Readout" type="Label" parent="."]

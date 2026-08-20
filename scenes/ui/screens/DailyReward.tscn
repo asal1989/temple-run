@@ -1,0 +1,113 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/DailyRewardScreen.gd" id="1_scr"]
+
+[node name="DailyRewardScreen" type="Control"]
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+grow_horizontal=2
+grow_vertical=2
+script=ExtResource("1_scr")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+grow_horizontal=2
+grow_vertical=2
+color=Color(0.08, 0.1, 0.06, 0.92)
+[node name="Panel" type="Panel" parent="."]
+offset_left=60.0
+offset_top=260.0
+offset_right=660.0
+offset_bottom=580.0
+self_modulate=Color(0.13, 0.16, 0.1, 0.97)
+
+
+[node name="Back" type="Button" parent="Panel"]
+offset_left=16.0
+offset_top=12.0
+offset_right=126.0
+offset_bottom=52.0
+theme_override_font_sizes/font_size=18
+text="< BACK"
+
+[node name="Title" type="Label" parent="Panel"]
+offset_left=150.0
+offset_top=12.0
+offset_right=500.0
+offset_bottom=52.0
+theme_override_font_sizes/font_size=26
+text="DAILY REWARD"
+
+[node name="Days" type="HBoxContainer" parent="Panel"]
+offset_left=16
+offset_top=64
+offset_right=584
+offset_bottom=200
+theme_override_constants/separation=6
+
+[node name="Day1" type="Label" parent="Panel/Days"]
+custom_minimum_size=Vector2(78, 130)
+theme_override_font_sizes/font_size=13
+horizontal_alignment=1
+vertical_alignment=1
+autowrap_mode=2
+text="Day 1"
+
+[node name="Day2" type="Label" parent="Panel/Days"]
+custom_minimum_size=Vector2(78, 130)
+theme_override_font_sizes/font_size=13
+horizontal_alignment=1
+vertical_alignment=1
+autowrap_mode=2
+text="Day 2"
+
+[node name="Day3" type="Label" parent="Panel/Days"]
+custom_minimum_size=Vector2(78, 130)
+theme_override_font_sizes/font_size=13
+horizontal_alignment=1
+vertical_alignment=1
+autowrap_mode=2
+text="Day 3"
+
+[node name="Day4" type="Label" parent="Panel/Days"]
+custom_minimum_size=Vector2(78, 130)
+theme_override_font_sizes/font_size=13
+horizontal_alignment=1
+vertical_alignment=1
+autowrap_mode=2
+text="Day 4"
+
+[node name="Day5" type="Label" parent="Panel/Days"]
+custom_minimum_size=Vector2(78, 130)
+theme_override_font_sizes/font_size=13
+horizontal_alignment=1
+vertical_alignment=1
+autowrap_mode=2
+text="Day 5"
+
+[node name="Day6" type="Label" parent="Panel/Days"]
+custom_minimum_size=Vector2(78, 130)
+theme_override_font_sizes/font_size=13
+horizontal_alignment=1
+vertical_alignment=1
+autowrap_mode=2
+text="Day 6"
+
+[node name="Day7" type="Label" parent="Panel/Days"]
+custom_minimum_size=Vector2(78, 130)
+theme_override_font_sizes/font_size=13
+horizontal_alignment=1
+vertical_alignment=1
+autowrap_mode=2
+text="Day 7"
+
+[node name="Claim" type="Button" parent="Panel"]
+offset_left=150.0
+offset_top=220.0
+offset_right=450.0
+offset_bottom=280.0
+theme_override_font_sizes/font_size=22
+text="CLAIM"

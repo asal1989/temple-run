@@ -1,0 +1,66 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/PauseScreen.gd" id="1_scr"]
+
+[node name="PauseScreen" type="Control"]
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+grow_horizontal=2
+grow_vertical=2
+script=ExtResource("1_scr")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+grow_horizontal=2
+grow_vertical=2
+color=Color(0.08, 0.1, 0.06, 0.92)
+[node name="Panel" type="Panel" parent="."]
+offset_left=180.0
+offset_top=260.0
+offset_right=540.0
+offset_bottom=600.0
+self_modulate=Color(0.13, 0.16, 0.1, 0.97)
+
+
+[node name="Title" type="Label" parent="Panel"]
+offset_left=30.0
+offset_top=16.0
+offset_right=330.0
+offset_bottom=56.0
+theme_override_font_sizes/font_size=28
+text="PAUSED"
+
+[node name="Resume" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=70.0
+offset_right=330.0
+offset_bottom=120.0
+theme_override_font_sizes/font_size=20
+text="RESUME"
+
+[node name="Restart" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=132.0
+offset_right=330.0
+offset_bottom=182.0
+theme_override_font_sizes/font_size=20
+text="RESTART"
+
+[node name="Settings" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=194.0
+offset_right=330.0
+offset_bottom=244.0
+theme_override_font_sizes/font_size=20
+text="SETTINGS"
+
+[node name="MainMenu" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=256.0
+offset_right=330.0
+offset_bottom=306.0
+theme_override_font_sizes/font_size=20
+text="MAIN MENU"

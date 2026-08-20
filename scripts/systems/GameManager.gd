@@ -23,9 +23,15 @@ signal coins_changed(total: int)
 @export var power_up_manager_path: NodePath
 @export var score_manager_path: NodePath
 
-## Seconds the death pose is held before the run restarts. Temporary: Phase 10
-## replaces this with the GAME OVER panel and its REVIVE / RESTART buttons.
+## Seconds the death pose is held before the run auto-restarts. Zero when
+## auto_restart is false, which is the normal in-game state: Phase 10's GAME
+## OVER screen drives restart/revive/home from its own buttons instead. Left
+## in and settable so headless tests can still drive a run end to end without
+## a UI in the tree.
 @export var restart_delay: float = 1.6
+## When false (the default once UIManager exists), a death does not
+## auto-restart - the GAME OVER screen's own buttons call restart()/revive().
+@export var auto_restart: bool = false
 
 var _player: PlayerController
 var _track: TrackManager
@@ -88,7 +94,8 @@ func _on_player_died(cause: StringName) -> void:
 	_restarting = true
 	_persist_run_end(_player.distance_travelled, coins_this_run)
 	run_ended.emit(cause, _player.distance_travelled, coins_this_run)
-	_schedule_restart()
+	if auto_restart:
+		_schedule_restart()
 
 
 func _schedule_restart() -> void:
@@ -116,3 +123,18 @@ func restart() -> void:
 	_track.reset()
 	_restarting = false
 	run_started.emit()
+
+
+## Brings the player back at the point of death rather than restarting the
+## whole run - the reference sheet's REVIVE, paid for in gems by the caller.
+## Hazards and the track are left exactly as they are; only the player's own
+## death state is undone, with a fresh spawn_grace window so the same hazard
+## cannot kill them a second time on the very next frame.
+func revive() -> void:
+	if not _player.state.is_dead():
+		return
+	_player.revive()
+	_restarting = false
+	# Deliberately does not emit run_started: ScoreManager and MissionManager
+	# both treat that as "a new run began" and would wipe the score and the
+	# per-run mission progress the player is reviving to keep.

@@ -1,0 +1,74 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/HudScreen.gd" id="1_scr"]
+
+[node name="HudScreen" type="Control"]
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+grow_horizontal=2
+grow_vertical=2
+script=ExtResource("1_scr")
+
+[node name="Top" type="HBoxContainer" parent="."]
+offset_left=16
+offset_top=16
+offset_right=704
+offset_bottom=50
+theme_override_constants/separation=24
+
+[node name="Score" type="Label" parent="Top"]
+offset_left=0.0
+offset_top=0.0
+offset_right=150.0
+offset_bottom=30.0
+theme_override_font_sizes/font_size=20
+text="Score 0"
+
+[node name="Coins" type="Label" parent="Top"]
+offset_left=0.0
+offset_top=0.0
+offset_right=150.0
+offset_bottom=30.0
+theme_override_font_sizes/font_size=20
+text="0"
+
+[node name="Distance" type="Label" parent="Top"]
+offset_left=0.0
+offset_top=0.0
+offset_right=150.0
+offset_bottom=30.0
+theme_override_font_sizes/font_size=20
+text="0 m"
+
+[node name="Multiplier" type="Label" parent="Top"]
+offset_left=0.0
+offset_top=0.0
+offset_right=150.0
+offset_bottom=30.0
+theme_override_font_sizes/font_size=20
+text=""
+
+[node name="PowerUp" type="Label" parent="."]
+offset_left=16.0
+offset_top=60.0
+offset_right=316.0
+offset_bottom=86.0
+theme_override_font_sizes/font_size=18
+text=""
+
+[node name="GuardianBar" type="ProgressBar" parent="."]
+offset_left=16
+offset_top=94
+offset_right=300
+offset_bottom=110
+show_percentage=false
+visible=false
+
+[node name="Pause" type="Button" parent="."]
+offset_left=664.0
+offset_top=16.0
+offset_right=720.0
+offset_bottom=60.0
+theme_override_font_sizes/font_size=20
+text="II"

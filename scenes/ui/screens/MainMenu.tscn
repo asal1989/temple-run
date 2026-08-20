@@ -1,0 +1,106 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/screens/MainMenuScreen.gd" id="1_scr"]
+
+[node name="MainMenuScreen" type="Control"]
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+grow_horizontal=2
+grow_vertical=2
+script=ExtResource("1_scr")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+anchors_preset=15
+anchor_right=1.0
+anchor_bottom=1.0
+grow_horizontal=2
+grow_vertical=2
+color=Color(0.08, 0.1, 0.06, 0.92)
+[node name="Panel" type="Panel" parent="."]
+offset_left=140.0
+offset_top=120.0
+offset_right=580.0
+offset_bottom=760.0
+self_modulate=Color(0.13, 0.16, 0.1, 0.97)
+
+
+[node name="Title" type="Label" parent="Panel"]
+offset_left=30.0
+offset_top=20.0
+offset_right=410.0
+offset_bottom=80.0
+theme_override_font_sizes/font_size=34
+text="JUNGLE RUNNER"
+
+[node name="Coins" type="Label" parent="Panel"]
+offset_left=30.0
+offset_top=90.0
+offset_right=210.0
+offset_bottom=120.0
+theme_override_font_sizes/font_size=20
+text="0"
+
+[node name="Best" type="Label" parent="Panel"]
+offset_left=230.0
+offset_top=90.0
+offset_right=410.0
+offset_bottom=120.0
+theme_override_font_sizes/font_size=20
+text="Best: 0 m"
+
+[node name="Play" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=150.0
+offset_right=410.0
+offset_bottom=204.0
+theme_override_font_sizes/font_size=22
+text="PLAY"
+
+[node name="Characters" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=216.0
+offset_right=410.0
+offset_bottom=270.0
+theme_override_font_sizes/font_size=22
+text="CHARACTERS"
+
+[node name="Upgrades" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=282.0
+offset_right=410.0
+offset_bottom=336.0
+theme_override_font_sizes/font_size=22
+text="UPGRADES"
+
+[node name="Missions" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=348.0
+offset_right=410.0
+offset_bottom=402.0
+theme_override_font_sizes/font_size=22
+text="MISSIONS"
+
+[node name="Shop" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=414.0
+offset_right=410.0
+offset_bottom=468.0
+theme_override_font_sizes/font_size=22
+text="SHOP"
+
+[node name="DailyReward" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=480.0
+offset_right=410.0
+offset_bottom=534.0
+theme_override_font_sizes/font_size=22
+text="DAILY REWARD"
+
+[node name="Settings" type="Button" parent="Panel"]
+offset_left=30.0
+offset_top=546.0
+offset_right=410.0
+offset_bottom=600.0
+theme_override_font_sizes/font_size=22
+text="SETTINGS"

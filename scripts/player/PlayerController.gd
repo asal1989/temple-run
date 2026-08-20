@@ -474,6 +474,19 @@ func get_distance_travelled() -> float:
 	return distance_travelled
 
 
+## Undoes death in place, without moving the runner back to the start - the
+## reference sheet's REVIVE. A fresh spawn_grace window means the hazard that
+## just killed them cannot kill them again on the very next frame.
+func revive() -> void:
+	if not state.is_dead():
+		return
+	state.change_to(PlayerState.State.RUN)
+	running = true
+	visual.snap_to_pose()
+	_grace_left = spawn_grace
+	_stalled_for = 0.0
+
+
 ## Puts the runner back at the start. Used by restart and by fall-outs.
 func reset_run() -> void:
 	lane_movement.reset()
