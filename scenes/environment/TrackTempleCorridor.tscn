@@ -1,6 +1,7 @@
-[gd_scene load_steps=44 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/TrackSegment.gd" id="0_seg"]
+[ext_resource type="Texture2D" path="res://assets/environments/nature/TempleGateArch.png" id="30_gate_tex"]
 [ext_resource type="Script" path="res://scripts/world/FoliageScatter.gd" id="1_scatter"]
 [ext_resource type="Script" path="res://scripts/world/PillarScatter.gd" id="20_pillars"]
 [ext_resource type="Texture2D" path="res://assets/environments/nature/StonePillarCarved.png" id="21_pillar_tex"]
@@ -15,6 +16,18 @@
 [ext_resource type="PackedScene" path="res://assets/environments/nature/BirchTree_2.gltf" id="24_birchtree_2"]
 [ext_resource type="PackedScene" path="res://assets/environments/nature/BirchTree_4.gltf" id="25_birchtree_4"]
 [ext_resource type="PackedScene" path="res://assets/environments/nature/BirchTree_5.gltf" id="26_birchtree_5"]
+
+[sub_resource type="StandardMaterial3D" id="M_gate"]
+albedo_color = Color(1, 1, 1, 1)
+albedo_texture = ExtResource("30_gate_tex")
+transparency = 2
+alpha_scissor_threshold = 0.5
+cull_mode = 2
+roughness = 1.0
+
+[sub_resource type="QuadMesh" id="X_gate"]
+material = SubResource("M_gate")
+size = Vector2(8.6, 5.73)
 
 [sub_resource type="StandardMaterial3D" id="M_path"]
 albedo_color = Color(0.58, 0.56, 0.46, 1)
@@ -143,6 +156,10 @@ mesh = SubResource("X_moss")
 [node name="MossR" type="MeshInstance3D" parent="Scenery"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 4.55, -12)
 mesh = SubResource("X_moss")
+
+[node name="GateArch" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.865, -23)
+mesh = SubResource("X_gate")
 
 [node name="Pillars" type="MultiMeshInstance3D" parent="."]
 script = ExtResource("20_pillars")
